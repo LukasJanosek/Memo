@@ -119,7 +119,17 @@ export default function EditorPage() {
         />
       ) : (
         <div
-          className="flex-1 overflow-y-auto prose prose-sm max-w-none"
+          className="flex-1 overflow-y-auto text-sm text-gray-700 leading-relaxed
+            [&_h1]:text-2xl [&_h1]:font-bold [&_h1]:mt-6 [&_h1]:mb-2
+            [&_h2]:text-xl [&_h2]:font-semibold [&_h2]:mt-5 [&_h2]:mb-2
+            [&_h3]:text-lg [&_h3]:font-semibold [&_h3]:mt-4 [&_h3]:mb-1
+            [&_h4]:text-base [&_h4]:font-semibold [&_h4]:mt-3 [&_h4]:mb-1
+            [&_h5]:text-sm [&_h5]:font-semibold [&_h5]:mt-3 [&_h5]:mb-1
+            [&_h6]:text-sm [&_h6]:font-medium [&_h6]:text-gray-500 [&_h6]:mt-3 [&_h6]:mb-1
+            [&_p]:my-3
+            [&_ul]:list-disc [&_ul]:pl-6 [&_ul]:my-3
+            [&_ol]:list-decimal [&_ol]:pl-6 [&_ol]:my-3
+            [&_li]:my-1"
           dangerouslySetInnerHTML={{ __html: marked.parse(doc.body) as string }}
         />
       )}
