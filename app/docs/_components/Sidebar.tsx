@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter, usePathname } from "next/navigation";
-import { getAllDocuments, createDocument } from "@/lib/db";
+import { getAllDocuments, createDocument, deleteDocument } from "@/lib/db";
 import { Document } from "@/types/document";
 
 function formatDate(ts: number): string {
@@ -32,6 +32,15 @@ export default function Sidebar() {
     const doc = await createDocument();
     setDocuments((prev) => [doc, ...prev]);
     router.push(`/docs/${doc.id}`);
+  }
+
+  async function handleDelete(id: string, title: string) {
+    if (!confirm(`Delete "${title || "Untitled"}"? This cannot be undone.`)) return;
+    await deleteDocument(id);
+    setDocuments((prev) => prev.filter((d) => d.id !== id));
+    if (id === activeId) {
+      router.push("/docs");
+    }
   }
 
   const filtered = query.trim()
@@ -81,14 +90,17 @@ export default function Sidebar() {
         ) : (
           <ul>
             {filtered.map((doc) => (
-              <li key={doc.id}>
+              <li
+                key={doc.id}
+                className={`group flex items-center border-b border-gray-100 transition-colors ${
+                  doc.id === activeId
+                    ? "bg-blue-50 border-l-2 border-l-blue-500"
+                    : "hover:bg-gray-100"
+                }`}
+              >
                 <button
                   onClick={() => router.push(`/docs/${doc.id}`)}
-                  className={`w-full text-left px-4 py-3 border-b border-gray-100 transition-colors ${
-                    doc.id === activeId
-                      ? "bg-blue-50 border-l-2 border-l-blue-500"
-                      : "hover:bg-gray-100"
-                  }`}
+                  className="flex-1 min-w-0 text-left px-4 py-3"
                 >
                   <p className="text-sm font-medium text-gray-800 truncate">
                     {doc.title || "Untitled"}
@@ -96,6 +108,15 @@ export default function Sidebar() {
                   <p className="text-xs text-gray-400 mt-0.5">
                     {formatDate(doc.updatedAt)}
                   </p>
+                </button>
+
+                {/* Delete button — visible on hover/focus */}
+                <button
+                  onClick={() => handleDelete(doc.id, doc.title)}
+                  aria-label={`Delete ${doc.title || "Untitled"}`}
+                  className="shrink-0 mr-2 p-1 rounded text-gray-300 opacity-0 group-hover:opacity-100 hover:text-red-500 hover:bg-red-50 focus:opacity-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-400 transition-all"
+                >
+                  ×
                 </button>
               </li>
             ))}
