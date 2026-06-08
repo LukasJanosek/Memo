@@ -1,0 +1,107 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { useRouter, usePathname } from "next/navigation";
+import { getAllDocuments, createDocument } from "@/lib/db";
+import { Document } from "@/types/document";
+
+function formatDate(ts: number): string {
+  return new Date(ts).toLocaleDateString(undefined, {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  });
+}
+
+export default function Sidebar() {
+  const router = useRouter();
+  const pathname = usePathname();
+  const [documents, setDocuments] = useState<Document[]>([]);
+  const [query, setQuery] = useState("");
+
+  // Re-fetch whenever the user navigates so the title stays fresh after edits.
+  useEffect(() => {
+    getAllDocuments().then(setDocuments);
+  }, [pathname]);
+
+  // Extract active doc id from /docs/[id]
+  const segments = pathname.split("/");
+  const activeId = segments.length >= 3 && segments[2] ? segments[2] : null;
+
+  async function handleNewDocument() {
+    const doc = await createDocument();
+    setDocuments((prev) => [doc, ...prev]);
+    router.push(`/docs/${doc.id}`);
+  }
+
+  const filtered = query.trim()
+    ? documents.filter((d) =>
+        (d.title || "Untitled").toLowerCase().includes(query.toLowerCase())
+      )
+    : documents;
+
+  return (
+    <aside className="w-full md:w-[260px] md:shrink-0 flex flex-col border-b md:border-b-0 md:border-r border-gray-200 bg-gray-50 overflow-hidden">
+      {/* Header */}
+      <div className="p-4 border-b border-gray-200 shrink-0">
+        <span className="text-lg font-semibold text-gray-800">DocVault</span>
+      </div>
+
+      {/* New document button */}
+      <div className="p-3 border-b border-gray-200 shrink-0">
+        <button
+          onClick={handleNewDocument}
+          className="w-full rounded-md bg-blue-600 px-3 py-2 text-sm font-medium text-white hover:bg-blue-700 transition-colors"
+        >
+          New document
+        </button>
+      </div>
+
+      {/* Search */}
+      <div className="p-3 border-b border-gray-200 shrink-0">
+        <input
+          type="search"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="Search documents…"
+          className="w-full rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
+        />
+      </div>
+
+      {/* Document list */}
+      <div className="flex-1 overflow-y-auto">
+        {documents.length === 0 ? (
+          <p className="p-4 text-sm text-gray-400">
+            No documents yet. Create one to get started.
+          </p>
+        ) : filtered.length === 0 ? (
+          <p className="p-4 text-sm text-gray-400">
+            No results for &ldquo;{query}&rdquo;
+          </p>
+        ) : (
+          <ul>
+            {filtered.map((doc) => (
+              <li key={doc.id}>
+                <button
+                  onClick={() => router.push(`/docs/${doc.id}`)}
+                  className={`w-full text-left px-4 py-3 border-b border-gray-100 transition-colors ${
+                    doc.id === activeId
+                      ? "bg-blue-50 border-l-2 border-l-blue-500"
+                      : "hover:bg-gray-100"
+                  }`}
+                >
+                  <p className="text-sm font-medium text-gray-800 truncate">
+                    {doc.title || "Untitled"}
+                  </p>
+                  <p className="text-xs text-gray-400 mt-0.5">
+                    {formatDate(doc.updatedAt)}
+                  </p>
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </aside>
+  );
+}
