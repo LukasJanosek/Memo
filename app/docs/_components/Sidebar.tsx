@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter, usePathname } from "next/navigation";
-import { getAllDocuments, createDocument, deleteDocument } from "@/lib/db";
+import { getAllDocuments, createDocument, deleteDocument, getDocUrl } from "@/lib/db";
 import { Document } from "@/types/document";
 
 function formatDate(ts: number): string {
@@ -24,21 +24,22 @@ export default function Sidebar() {
     getAllDocuments().then(setDocuments);
   }, [pathname]);
 
-  // Extract active doc id from /docs/[id]
+  // Extract the shortId from the URL slug, e.g. /docs/7cb30c36-my-title → "7cb30c36"
   const segments = pathname.split("/");
-  const activeId = segments.length >= 3 && segments[2] ? segments[2] : null;
+  const activeShortId =
+    segments.length >= 3 && segments[2] ? segments[2].split("-")[0] : null;
 
   async function handleNewDocument() {
     const doc = await createDocument();
     setDocuments((prev) => [doc, ...prev]);
-    router.push(`/docs/${doc.id}`);
+    router.push(getDocUrl(doc));
   }
 
-  async function handleDelete(id: string, title: string) {
+  async function handleDelete(id: string, shortId: string | undefined, title: string) {
     if (!confirm(`Delete "${title || "Untitled"}"? This cannot be undone.`)) return;
     await deleteDocument(id);
     setDocuments((prev) => prev.filter((d) => d.id !== id));
-    if (id === activeId) {
+    if ((shortId ?? id.slice(0, 8)) === activeShortId) {
       router.push("/docs");
     }
   }
@@ -89,37 +90,41 @@ export default function Sidebar() {
           </p>
         ) : (
           <ul>
-            {filtered.map((doc) => (
-              <li
-                key={doc.id}
-                className={`group flex items-center border-b border-gray-100 transition-colors ${
-                  doc.id === activeId
-                    ? "bg-blue-50 border-l-2 border-l-blue-500"
-                    : "hover:bg-gray-100"
-                }`}
-              >
-                <button
-                  onClick={() => router.push(`/docs/${doc.id}`)}
-                  className="flex-1 min-w-0 text-left px-4 py-3"
+            {filtered.map((doc) => {
+              const docShortId = doc.shortId ?? doc.id.slice(0, 8);
+              const isActive = docShortId === activeShortId;
+              return (
+                <li
+                  key={doc.id}
+                  className={`group flex items-center border-b border-gray-100 transition-colors ${
+                    isActive
+                      ? "bg-blue-50 border-l-2 border-l-blue-500"
+                      : "hover:bg-gray-100"
+                  }`}
                 >
-                  <p className="text-sm font-medium text-gray-800 truncate">
-                    {doc.title || "Untitled"}
-                  </p>
-                  <p className="text-xs text-gray-400 mt-0.5">
-                    {formatDate(doc.updatedAt)}
-                  </p>
-                </button>
+                  <button
+                    onClick={() => router.push(getDocUrl(doc))}
+                    className="flex-1 min-w-0 text-left px-4 py-3"
+                  >
+                    <p className="text-sm font-medium text-gray-800 truncate">
+                      {doc.title || "Untitled"}
+                    </p>
+                    <p className="text-xs text-gray-400 mt-0.5">
+                      {formatDate(doc.updatedAt)}
+                    </p>
+                  </button>
 
-                {/* Delete button — visible on hover/focus */}
-                <button
-                  onClick={() => handleDelete(doc.id, doc.title)}
-                  aria-label={`Delete ${doc.title || "Untitled"}`}
-                  className="shrink-0 mr-2 p-1 rounded text-gray-300 opacity-0 group-hover:opacity-100 hover:text-red-500 hover:bg-red-50 focus:opacity-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-400 transition-all"
-                >
-                  ×
-                </button>
-              </li>
-            ))}
+                  {/* Delete button — visible on hover/focus */}
+                  <button
+                    onClick={() => handleDelete(doc.id, doc.shortId, doc.title)}
+                    aria-label={`Delete ${doc.title || "Untitled"}`}
+                    className="shrink-0 mr-2 p-1 rounded text-gray-300 opacity-0 group-hover:opacity-100 hover:text-red-500 hover:bg-red-50 focus:opacity-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-400 transition-all"
+                  >
+                    ×
+                  </button>
+                </li>
+              );
+            })}
           </ul>
         )}
       </div>
