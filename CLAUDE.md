@@ -42,3 +42,5 @@ Defined in `types/document.ts`:
   merged when the step is complete.
 - Branch names should be short and descriptive, e.g. feat/scaffold,
   feat/db-layer, feat/sidebar, feat/editor, feat/markdown, feat/delete.
+- After opening a pull request, always stop and wait for the user to review
+  and approve before merging. Never merge a PR autonomously.
