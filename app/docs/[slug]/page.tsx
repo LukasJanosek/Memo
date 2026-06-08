@@ -4,31 +4,40 @@ import { useEffect, useRef, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
 import { marked } from "marked";
-import { getDocument, saveDocument } from "@/lib/db";
+import { getDocumentByShortId, saveDocument, getDocUrl } from "@/lib/db";
 import { Document } from "@/types/document";
 
 type Mode = "edit" | "preview";
 
 export default function EditorPage() {
-  const { id } = useParams<{ id: string }>();
+  const { slug } = useParams<{ slug: string }>();
+  // The shortId is the first segment before the first hyphen, e.g. "7cb30c36" from "7cb30c36-my-title".
+  const shortId = slug.split("-")[0];
+
   const [doc, setDoc] = useState<Document | null>(null);
   const [loading, setLoading] = useState(true);
   const [mode, setMode] = useState<Mode>("edit");
   const bodyRef = useRef<HTMLTextAreaElement>(null);
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // Reset to edit mode and load the document whenever the id changes.
+  // Reset to edit mode and load the document whenever the shortId changes.
   useEffect(() => {
     setMode("edit");
     setLoading(true);
-    getDocument(id).then((found) => {
-      setDoc(found ?? null);
+    getDocumentByShortId(shortId).then((found) => {
+      if (found) {
+        setDoc(found);
+        // Normalize the URL to the canonical slug for this document.
+        history.replaceState(null, "", getDocUrl(found));
+      } else {
+        setDoc(null);
+      }
       setLoading(false);
     });
     return () => {
       if (saveTimer.current) clearTimeout(saveTimer.current);
     };
-  }, [id]);
+  }, [shortId]);
 
   function scheduleSave(updated: Document) {
     if (saveTimer.current) clearTimeout(saveTimer.current);
@@ -42,6 +51,8 @@ export default function EditorPage() {
     const updated = { ...doc, title: e.target.value, updatedAt: Date.now() };
     setDoc(updated);
     scheduleSave(updated);
+    // Keep the URL slug in sync as the user types.
+    history.replaceState(null, "", getDocUrl(updated));
   }
 
   function handleBodyChange(e: React.ChangeEvent<HTMLTextAreaElement>) {
