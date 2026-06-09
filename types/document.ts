@@ -5,4 +5,5 @@ export interface Document {
   body: string;
   createdAt: number;
   updatedAt: number;
+  folderId?: string | null; // null = unfiled; optional for backward compat with existing docs
 }
