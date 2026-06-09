@@ -4,28 +4,26 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
 interface Props {
-  documentTitle: string;
+  title: string;
+  body: string;
   onConfirm: () => void;
   onCancel: () => void;
 }
 
-function Modal({ documentTitle, onConfirm, onCancel }: Props) {
+function Modal({ title, body, onConfirm, onCancel }: Props) {
   const [visible, setVisible] = useState(false);
   const modalRef = useRef<HTMLDivElement>(null);
   const cancelRef = useRef<HTMLButtonElement>(null);
 
-  // Trigger fade+scale animation after first paint.
   useEffect(() => {
     const id = requestAnimationFrame(() => setVisible(true));
     return () => cancelAnimationFrame(id);
   }, []);
 
-  // Auto-focus Cancel so Escape / Tab work immediately.
   useEffect(() => {
     cancelRef.current?.focus();
   }, []);
 
-  // Escape closes; Tab cycles within the modal.
   useEffect(() => {
     function onKeyDown(e: KeyboardEvent) {
       if (e.key === "Escape") { onCancel(); return; }
@@ -63,24 +61,18 @@ function Modal({ documentTitle, onConfirm, onCancel }: Props) {
           visible ? "opacity-100 scale-100" : "opacity-0 scale-95"
         }`}
       >
-        {/* Red trash icon */}
         <div className="flex justify-center mb-4">
           <span className="material-symbols-outlined text-red-500" style={{ fontSize: 40 }}>
             delete
           </span>
         </div>
 
-        {/* Title */}
         <h2 id="delete-modal-title" className="text-lg font-semibold text-gray-900 text-center mb-2">
-          Delete this document?
+          {title}
         </h2>
 
-        {/* Body */}
-        <p className="text-sm text-gray-500 text-center mb-6">
-          &ldquo;{documentTitle || "Untitled"}&rdquo; will be permanently removed. You can&apos;t undo this.
-        </p>
+        <p className="text-sm text-gray-500 text-center mb-6">{body}</p>
 
-        {/* Buttons */}
         <div className="flex gap-3">
           <button
             ref={cancelRef}
@@ -101,7 +93,6 @@ function Modal({ documentTitle, onConfirm, onCancel }: Props) {
   );
 }
 
-// Rendered into document.body via a portal to avoid z-index / overflow issues.
 export default function ConfirmDeleteModal(props: Props) {
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
