@@ -61,7 +61,7 @@ export default function Sidebar() {
 
   return (
     <>
-      <aside className="w-full md:w-[260px] md:shrink-0 flex flex-col border-b md:border-b-0 md:border-r border-gray-200 bg-gray-50 overflow-hidden">
+      <aside className="w-full md:w-[260px] md:shrink-0 flex flex-col border-b md:border-b-0 md:border-r border-gray-200 bg-[#F9F8F7] overflow-hidden">
         {/* Header */}
         <div className="p-4 border-b border-gray-200 shrink-0 flex items-center gap-2">
           <span className="material-symbols-outlined text-blue-600" style={{ fontSize: 40 }}>book_4</span>
@@ -90,7 +90,7 @@ export default function Sidebar() {
         </div>
 
         {/* Document list */}
-        <div className="flex-1 overflow-y-auto">
+        <div className="flex-1 overflow-y-auto py-1">
           {documents.length === 0 ? (
             <p className="p-4 text-sm text-gray-400">
               No documents yet. Create one to get started.
@@ -105,34 +105,34 @@ export default function Sidebar() {
                 const docShortId = doc.shortId ?? doc.id.slice(0, 8);
                 const isActive = docShortId === activeShortId;
                 return (
-                  <li
-                    key={doc.id}
-                    className={`group flex items-center border-b border-gray-100 transition-colors ${
-                      isActive
-                        ? "bg-blue-50 border-l-2 border-l-blue-500"
-                        : "hover:bg-gray-100"
-                    }`}
-                  >
-                    <button
-                      onClick={() => router.push(getDocUrl(doc))}
-                      className="flex-1 min-w-0 text-left px-4 py-3"
+                  <li key={doc.id} className="px-0 py-0.5">
+                    <div
+                      className={`group flex items-center mx-2 rounded-xl transition-colors ${
+                        isActive ? "bg-[#E9E8E8]" : "hover:bg-[#E9E8E8]"
+                      }`}
                     >
-                      <p className="text-sm font-semibold text-gray-800 truncate">
-                        {doc.title || "Untitled"}
-                      </p>
-                      <p className="text-xs text-gray-400 mt-0.5">
-                        {formatDate(doc.updatedAt)}
-                      </p>
-                    </button>
+                      <button
+                        onClick={() => router.push(getDocUrl(doc))}
+                        className="flex-1 min-w-0 text-left px-3 py-2"
+                      >
+                        <p className="text-sm font-semibold text-gray-800 truncate">
+                          {doc.title || "Untitled"}
+                        </p>
+                        <p className="text-xs text-gray-400 mt-0.5">
+                          {formatDate(doc.updatedAt)}
+                        </p>
+                      </button>
 
-                    {/* Delete button — visible on hover/focus */}
-                    <button
-                      onClick={() => setDeleteTarget({ id: doc.id, shortId: doc.shortId, title: doc.title })}
-                      aria-label={`Delete ${doc.title || "Untitled"}`}
-                      className="shrink-0 mr-2 w-8 h-8 flex items-center justify-center rounded text-gray-300 opacity-0 group-hover:opacity-100 hover:text-red-500 hover:bg-red-50 focus:opacity-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-400 transition-all"
-                    >
-                      <span className="material-symbols-outlined" style={{ fontSize: 20 }}>delete</span>
-                    </button>
+                      {/* Delete button — hidden by default, visible on row hover */}
+                      <button
+                        onClick={() => setDeleteTarget({ id: doc.id, shortId: doc.shortId, title: doc.title })}
+                        aria-label={`Delete ${doc.title || "Untitled"}`}
+                        className="shrink-0 mr-2 w-8 h-8 flex items-center justify-center opacity-0 group-hover:opacity-100 focus:opacity-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-gray-400 transition-opacity"
+                        style={{ color: "#8E8B87" }}
+                      >
+                        <span className="material-symbols-outlined" style={{ fontSize: 20 }}>delete</span>
+                      </button>
+                    </div>
                   </li>
                 );
               })}
