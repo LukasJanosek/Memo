@@ -16,6 +16,7 @@ import {
 import { Document } from "@/types/document";
 import { Folder } from "@/types/folder";
 import ConfirmDeleteModal from "./ConfirmDeleteModal";
+import ThemeToggle from "./ThemeToggle";
 
 interface DeleteTarget {
   id: string;
@@ -574,6 +575,11 @@ export default function Sidebar() {
               )}
             </ul>
           )}
+        </div>
+
+        {/* Theme toggle */}
+        <div className="shrink-0 border-t border-gray-200 p-2">
+          <ThemeToggle />
         </div>
       </aside>
 
