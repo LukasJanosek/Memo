@@ -112,3 +112,26 @@ Document border-radius in sidebar is --radius-lg, change it to --radius-md in or
 ## Prompt used
 
 Currently delete button only has an icon, but no background color. Hover background color should be D2D1D1 in order for it to look like a button.
+
+---
+
+# Document Not Found Empty State
+
+## Prompt used
+
+Replace the generic "Document not found" text on the deleted document route with a proper empty state page.
+Layout
+Centered on the page, both horizontally and vertically. Content stacked vertically with consistent gap between icon, heading, body text, and button.
+Icon
+Use the Material Symbols visibility_off icon.
+
+Copy
+
+Heading or primary line: "Looks like this document has been deleted or never existed."
+No secondary body text needed.
+
+Button
+
+Label: "Go to workspace" — navigates to /
+Match the exact styles of the confirm button in the delete modal (same size, shape, padding, font weight, border radius)
+Override the color to var(--color-blue-600) instead of red — background, hover state, and focus ring all use blue

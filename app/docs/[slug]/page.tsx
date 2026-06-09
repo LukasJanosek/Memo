@@ -74,10 +74,18 @@ export default function EditorPage() {
 
   if (!doc) {
     return (
-      <div className="flex h-full flex-col items-center justify-center gap-3">
-        <p className="text-gray-500">Document not found.</p>
-        <Link href="/docs" className="text-sm text-blue-600 underline">
-          Back to workspace
+      <div className="flex h-full flex-col items-center justify-center gap-6">
+        <span className="material-symbols-outlined text-gray-400" style={{ fontSize: 48 }}>
+          visibility_off
+        </span>
+        <p className="text-base font-semibold text-gray-700 text-center max-w-xs">
+          Looks like this document has been deleted or never existed.
+        </p>
+        <Link
+          href="/"
+          className="px-4 py-2 rounded-lg bg-blue-600 text-sm font-medium text-white hover:bg-blue-700 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+        >
+          Go to workspace
         </Link>
       </div>
     );
