@@ -129,13 +129,18 @@ export default function EditorPage() {
       </div>
 
       {mode === "edit" ? (
-        <textarea
-          ref={bodyRef}
-          value={doc.body}
-          onChange={handleBodyChange}
-          placeholder="Start writing…"
-          className="flex-1 w-full resize-none text-gray-700 placeholder-gray-300 border-none outline-none bg-transparent text-sm leading-relaxed"
-        />
+        <>
+          <textarea
+            ref={bodyRef}
+            value={doc.body}
+            onChange={handleBodyChange}
+            placeholder="Start writing…"
+            className="flex-1 w-full resize-none text-gray-700 placeholder-gray-300 border-none outline-none bg-transparent text-sm leading-relaxed"
+          />
+          <p className="shrink-0 mt-2 text-sm text-gray-400">
+            {doc.body.trim().split(/\s+/).filter(Boolean).length} words
+          </p>
+        </>
       ) : (
         <div
           className="flex-1 overflow-y-auto text-sm text-gray-700 leading-relaxed
