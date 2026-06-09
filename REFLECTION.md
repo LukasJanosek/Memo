@@ -39,3 +39,33 @@ runs SSR. Any code that touches IndexedDB must live in a Client Component
 (`"use client"`) and must be called inside a `useEffect` or an event handler —
 never at the module's top level or during render, where Next.js may try to
 execute it server-side.
+
+---
+
+# Custom Delete Modal
+
+## Prompt used
+
+Replace the native window.confirm() delete dialog with a custom modal component. Use the following spec exactly.
+Copy:
+
+Title: Delete this document?
+Body: "[document title]" will be permanently removed. You can't undo this.
+Buttons: Cancel (left, recessive) and Delete (right, destructive red)
+
+Design:
+
+Modal width: 440px, centered on screen with a dark semi-transparent backdrop (bg-black/40)
+Add a red trash icon above the title
+Cancel: ghost/outlined button, no fill
+Delete: solid red button (bg-red-600 hover:bg-red-700), white text
+Both buttons full-width on the same row, equal width, Cancel on left
+Rounded corners on modal (rounded-2xl), padding p-6
+Animate in with a subtle fade + scale (opacity-0 scale-95 → opacity-100 scale-100, 150ms ease-out)
+
+Behavior:
+
+Clicking Cancel or the backdrop closes the modal without deleting
+Clicking Delete executes the deletion and closes the modal
+Trap focus inside the modal while open
+Escape key triggers Cancel
