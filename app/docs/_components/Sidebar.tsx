@@ -550,7 +550,7 @@ export default function Sidebar() {
                           className={folderActionBtn}
                           style={{ color: "#8E8B87" }}
                         >
-                          <span className="material-symbols-outlined" style={{ fontSize: 15 }}>
+                          <span className="material-symbols-outlined" style={{ fontSize: 20 }}>
                             edit
                           </span>
                         </button>
@@ -560,7 +560,7 @@ export default function Sidebar() {
                           className={folderActionBtn}
                           style={{ color: "#8E8B87" }}
                         >
-                          <span className="material-symbols-outlined" style={{ fontSize: 15 }}>
+                          <span className="material-symbols-outlined" style={{ fontSize: 20 }}>
                             delete
                           </span>
                         </button>
