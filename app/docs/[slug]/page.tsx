@@ -102,15 +102,15 @@ export default function EditorPage() {
         className="w-full text-2xl font-bold text-gray-900 placeholder-gray-300 border-none outline-none bg-transparent mb-4 shrink-0"
       />
 
-      {/* Edit / Preview toggle */}
-      <div role="group" aria-label="Editor mode" className="flex gap-1 mb-3 shrink-0">
+      {/* Edit / Preview segmented control */}
+      <div role="group" aria-label="Editor mode" className="flex gap-1 mb-3 shrink-0 bg-gray-100 rounded-lg p-1 self-start">
         <button
           onClick={() => setMode("edit")}
           aria-pressed={mode === "edit"}
-          className={`px-3 py-1 text-xs font-medium rounded-md transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${
+          className={`px-4 py-1.5 text-sm font-medium rounded-md transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${
             mode === "edit"
-              ? "bg-gray-200 text-gray-800"
-              : "text-gray-500 hover:bg-gray-100"
+              ? "bg-white text-gray-800 shadow-sm"
+              : "text-gray-500 hover:bg-gray-200"
           }`}
         >
           Edit
@@ -118,10 +118,10 @@ export default function EditorPage() {
         <button
           onClick={() => setMode("preview")}
           aria-pressed={mode === "preview"}
-          className={`px-3 py-1 text-xs font-medium rounded-md transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${
+          className={`px-4 py-1.5 text-sm font-medium rounded-md transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${
             mode === "preview"
-              ? "bg-gray-200 text-gray-800"
-              : "text-gray-500 hover:bg-gray-100"
+              ? "bg-white text-gray-800 shadow-sm"
+              : "text-gray-500 hover:bg-gray-200"
           }`}
         >
           Preview
