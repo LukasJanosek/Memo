@@ -692,7 +692,7 @@ export default function Sidebar() {
         </div>
 
         {/* Theme toggle */}
-        <div className="shrink-0 border-t border-gray-200 dark:border-gray-700 p-3">
+        <div className="shrink-0 border-t border-gray-200 dark:border-gray-700 h-[61px] flex items-center px-3">
           <ThemeToggle />
         </div>
       </aside>
