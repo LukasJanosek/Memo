@@ -106,7 +106,7 @@ export default function Sidebar() {
                     onClick={() => router.push(getDocUrl(doc))}
                     className="flex-1 min-w-0 text-left px-4 py-3"
                   >
-                    <p className="text-sm font-medium text-gray-800 truncate">
+                    <p className="text-sm font-semibold text-gray-800 truncate">
                       {doc.title || "Untitled"}
                     </p>
                     <p className="text-xs text-gray-400 mt-0.5">
@@ -118,9 +118,9 @@ export default function Sidebar() {
                   <button
                     onClick={() => handleDelete(doc.id, doc.shortId, doc.title)}
                     aria-label={`Delete ${doc.title || "Untitled"}`}
-                    className="shrink-0 mr-2 p-1 rounded text-gray-300 opacity-0 group-hover:opacity-100 hover:text-red-500 hover:bg-red-50 focus:opacity-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-400 transition-all"
+                    className="shrink-0 mr-2 w-8 h-8 flex items-center justify-center rounded text-gray-300 opacity-0 group-hover:opacity-100 hover:text-red-500 hover:bg-red-50 focus:opacity-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-400 transition-all"
                   >
-                    ×
+                    <span className="material-symbols-outlined" style={{ fontSize: 20 }}>delete</span>
                   </button>
                 </li>
               );
