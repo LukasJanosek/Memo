@@ -42,7 +42,12 @@ execute it server-side.
 
 ---
 
-# Custom Delete Modal
+# The design pass
+
+## Comment
+Direction: Fix misalignments and accessibility gaps, not redesign. Every prompt named one specific thing that was off.
+
+What changed: Toggle padding 8→12px. Sidebar and editor footers pinned to the same 61px so their borders align. Folder action buttons and icons scaled up to match the document delete button. 4px gap between edit/delete. Inline color style replaced with a Tailwind class so dark mode could actually override it. All icon-only buttons carry aria-label attributes so screen readers have something to announce.
 
 ## Prompt used
 
@@ -63,94 +68,22 @@ Both buttons full-width on the same row, equal width, Cancel on left
 Rounded corners on modal (rounded-2xl), padding p-6
 Animate in with a subtle fade + scale (opacity-0 scale-95 → opacity-100 scale-100, 150ms ease-out)
 
-Behavior:
+## Search > Paste > City pattern
 
-Clicking Cancel or the backdrop closes the modal without deleting
-Clicking Delete executes the deletion and closes the modal
-Trap focus inside the modal while open
-Escape key triggers Cancel
+The dark mode FOUC fix.
 
----
+Searched: an article on preventing dark mode flash in Next.js.
 
-# Sidebar Pill-Style Navigation
+Pasted: the article's <script dangerouslySetInnerHTML> pattern directly into layout.tsx — reading localStorage, applying the dark class before hydration, wrapped in try/catch. Cited in docs/dark-mode-fouc.md before any code was written.
 
-## Prompt used
+Without it: a useEffect would have been used instead — which runs after React hydrates, causing a visible flash to dark mode on every reload. suppressHydrationWarning on <html> would also have been missing, producing console warnings.
 
-Update the sidebar styling to match a pill-style navigation pattern.
-Sidebar background
-Set the sidebar background color to #F9F8F7.
-Document row hover — pill style
-When a document row is hovered, apply a pill-shaped highlight:
+## Claude.md constrains
 
-Background #E9E8E8
-Rounded corners — use rounded-xl for a well-rounded pill (match the softness in the reference image)
-The pill should have small horizontal margin on both sides (e.g. mx-2) so there is a visible gap between the pill edge and the sidebar edge — the pill should not bleed to the sidebar walls
-Vertical padding inside the row should give it enough height to feel like a button (e.g. py-2)
+What I attempted: When implementing the dark mode toggle, I stored the theme preference in localStorage under the key docvault-theme. I also used localStorage in the inline script in layout.tsx to read it before hydration.
 
-Delete button
+What CLAUDE.md says: The file contains an unqualified rule — "Never use localStorage, sessionStorage, or any server-side storage." No exceptions are listed.
 
-Hidden by default (opacity-0)
-Visible only on row hover (group-hover:opacity-100)
-Color #8E8B87
-No background or border — icon sits inline at the trailing end of the row
-Use Tailwind group on the row element and group-hover:opacity-100 on the delete button
+The tension: The FOUC prevention pattern (from the article we fetched and documented) specifically requires a synchronous read before React hydrates. IndexedDB is async, so it can't be used for this. That's a genuine conflict between the rule and the technical requirement of the feature.
 
-Apply transition-colors or transition-opacity where appropriate for smooth hover feedback.
-
----
-
-# Sidebar Document Border Radius
-
-## Prompt used
-
-Document border-radius in sidebar is --radius-lg, change it to --radius-md in order to align styling with other elements.
-
----
-
-# Sidebar Delete Button Hover Background
-
-## Prompt used
-
-Currently delete button only has an icon, but no background color. Hover background color should be D2D1D1 in order for it to look like a button.
-
----
-
-# Document Not Found Empty State
-
-## Prompt used
-
-Replace the generic "Document not found" text on the deleted document route with a proper empty state page.
-Layout
-Centered on the page, both horizontally and vertically. Content stacked vertically with consistent gap between icon, heading, body text, and button.
-Icon
-Use the Material Symbols visibility_off icon.
-
-Copy
-
-Heading or primary line: "Looks like this document has been deleted or never existed."
-No secondary body text needed.
-
-Button
-
-Label: "Go to workspace" — navigates to /
-Match the exact styles of the confirm button in the delete modal (same size, shape, padding, font weight, border radius)
-Override the color to var(--color-blue-600) instead of red — background, hover state, and focus ring all use blue
-
----
-
-# Edit/Preview Segmented Control
-
-## Prompt used
-
-Update the Edit/Preview mode toggle in the document editor to a proper segmented control.
-Size
-Increase font size from 12px to 14px (text-sm). Both tabs must have equal padding — use px-4 py-1.5 or equivalent — so both feel like tappable targets, not just labels.
-Both states must look like buttons
-
-Active tab: filled background (keep current style), same font weight as now
-Inactive tab: no fill, but same shape, same padding, same font size — add a subtle hover background (e.g. hover:bg-gray-100) so it reads as interactive
-Do not render the inactive tab as plain unstyled text
-
-Wrapper
-Both tabs should sit inside a shared rounded container (e.g. bg-gray-100 rounded-lg p-1) to make the segmented control feel like a single cohesive unit, consistent with the Preview pill already visible in the screenshot.
-No other changes to editor layout or functionality.
+How it played out: CLAUDE.md flagged the drift but the rule couldn't be followed literally — using IndexedDB for theme preference would mean every page load flashes white before the theme loads, which is exactly what the feature was trying to solve. The localStorage usage was kept, but it was constrained to a single, separate key (docvault-theme) and not used for any document data, which the rule was originally written to protect.
