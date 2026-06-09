@@ -647,7 +647,7 @@ export default function Sidebar() {
           )}
 
           {/* ── Trash ── */}
-          {!query.trim() && (
+          {!query.trim() && trashedDocuments.length > 0 && (
             <div className="mt-2 border-t border-gray-200 dark:border-gray-700">
               <div className="group flex items-center px-3 py-1">
                 <button
@@ -678,19 +678,13 @@ export default function Sidebar() {
               </div>
               {trashExpanded && (
                 <ul>
-                  {trashedDocuments.length === 0 ? (
-                    <li className="px-7 py-1 text-xs text-gray-400 dark:text-gray-500 italic">
-                      Trash is empty
-                    </li>
-                  ) : (
-                    trashedDocuments.map((doc) => (
-                      <TrashDocRow
-                        key={doc.id}
-                        doc={doc}
-                        onRestore={() => handleRestore(doc.id)}
-                      />
-                    ))
-                  )}
+                  {trashedDocuments.map((doc) => (
+                    <TrashDocRow
+                      key={doc.id}
+                      doc={doc}
+                      onRestore={() => handleRestore(doc.id)}
+                    />
+                  ))}
                 </ul>
               )}
             </div>
