@@ -107,7 +107,7 @@ export default function Sidebar() {
                 return (
                   <li key={doc.id} className="px-0 py-0.5">
                     <div
-                      className={`group flex items-center mx-2 rounded-xl transition-colors ${
+                      className={`group flex items-center mx-3 rounded-xl transition-colors ${
                         isActive ? "bg-[#E9E8E8]" : "hover:bg-[#E9E8E8]"
                       }`}
                     >
