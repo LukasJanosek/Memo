@@ -127,7 +127,7 @@ export default function Sidebar() {
                       <button
                         onClick={() => setDeleteTarget({ id: doc.id, shortId: doc.shortId, title: doc.title })}
                         aria-label={`Delete ${doc.title || "Untitled"}`}
-                        className="shrink-0 mr-2 w-8 h-8 flex items-center justify-center opacity-0 group-hover:opacity-100 focus:opacity-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-gray-400 transition-opacity"
+                        className="shrink-0 mr-2 w-8 h-8 flex items-center justify-center rounded opacity-0 group-hover:opacity-100 focus:opacity-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-gray-400 transition-opacity hover:bg-[#D2D1D1]"
                         style={{ color: "#8E8B87" }}
                       >
                         <span className="material-symbols-outlined" style={{ fontSize: 20 }}>delete</span>

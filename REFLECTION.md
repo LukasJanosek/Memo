@@ -104,3 +104,11 @@ Apply transition-colors or transition-opacity where appropriate for smooth hover
 ## Prompt used
 
 Document border-radius in sidebar is --radius-lg, change it to --radius-md in order to align styling with other elements.
+
+---
+
+# Sidebar Delete Button Hover Background
+
+## Prompt used
+
+Currently delete button only has an icon, but no background color. Hover background color should be D2D1D1 in order for it to look like a button.
