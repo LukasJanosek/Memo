@@ -11,6 +11,7 @@ import {
   createFolder,
   renameFolder,
   deleteFolder,
+  assignDocumentToFolder,
 } from "@/lib/db";
 import { Document } from "@/types/document";
 import { Folder } from "@/types/folder";
@@ -21,6 +22,73 @@ interface DeleteTarget {
   shortId?: string;
   title: string;
 }
+
+// ─── DocRow ──────────────────────────────────────────────────────────────────
+// Defined at module level so React never unmounts it mid-drag due to a
+// changing function reference (which would abort the native drag operation).
+
+interface DocRowProps {
+  doc: Document;
+  isActive: boolean;
+  isDragged: boolean;
+  onNavigate: () => void;
+  onDelete: () => void;
+  onDragStart: (e: React.DragEvent) => void;
+  onDragEnd: () => void;
+}
+
+function DocRow({
+  doc,
+  isActive,
+  isDragged,
+  onNavigate,
+  onDelete,
+  onDragStart,
+  onDragEnd,
+}: DocRowProps) {
+  return (
+    <li
+      className="px-0 py-0.5"
+      draggable
+      onDragStart={onDragStart}
+      onDragEnd={onDragEnd}
+    >
+      <div
+        className={`group flex items-center mx-3 rounded-md transition-colors ${
+          isDragged ? "opacity-50" : ""
+        } ${isActive ? "bg-[#E9E8E8]" : "hover:bg-[#E9E8E8]"}`}
+      >
+        <button
+          onClick={onNavigate}
+          className="flex-1 min-w-0 text-left px-3 py-2"
+        >
+          <p className="text-sm font-semibold text-gray-800 truncate">
+            {doc.title || "Untitled"}
+          </p>
+          <p className="text-xs text-gray-400 mt-0.5">
+            {new Date(doc.updatedAt).toLocaleDateString(undefined, {
+              month: "short",
+              day: "numeric",
+              year: "numeric",
+            })}
+          </p>
+        </button>
+        <button
+          onClick={onDelete}
+          aria-label={`Delete ${doc.title || "Untitled"}`}
+          className="shrink-0 mr-2 w-8 h-8 flex items-center justify-center rounded opacity-0 group-hover:opacity-100 focus:opacity-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-gray-400 transition-opacity hover:bg-[#D2D1D1]"
+          style={{ color: "#8E8B87" }}
+        >
+          <span className="material-symbols-outlined" style={{ fontSize: 20 }}>
+            delete
+          </span>
+        </button>
+      </div>
+    </li>
+  );
+}
+
+// ─── Helpers ─────────────────────────────────────────────────────────────────
 
 const LS_KEY = "sidebar-folder-expanded";
 
@@ -39,13 +107,7 @@ function writeExpandedState(state: Record<string, boolean>) {
   } catch {}
 }
 
-function formatDate(ts: number): string {
-  return new Date(ts).toLocaleDateString(undefined, {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  });
-}
+// ─── Sidebar ─────────────────────────────────────────────────────────────────
 
 export default function Sidebar() {
   const router = useRouter();
@@ -72,6 +134,10 @@ export default function Sidebar() {
   // Folder delete
   const [deleteFolderTarget, setDeleteFolderTarget] = useState<Folder | null>(null);
 
+  // Drag-and-drop
+  const [draggedDocId, setDraggedDocId] = useState<string | null>(null);
+  const [dropTargetId, setDropTargetId] = useState<string | null>(null);
+
   useEffect(() => {
     getAllDocuments().then(setDocuments);
     getFolders().then(setFolders);
@@ -80,6 +146,8 @@ export default function Sidebar() {
   const segments = pathname.split("/");
   const activeShortId =
     segments.length >= 3 && segments[2] ? segments[2].split("-")[0] : null;
+
+  // ── Expand/collapse ────────────────────────────────────────────────────────
 
   function isExpanded(groupId: string): boolean {
     return expandedGroups[groupId] ?? true;
@@ -93,11 +161,25 @@ export default function Sidebar() {
     });
   }
 
+  // ── Document actions ───────────────────────────────────────────────────────
+
   async function handleNewDocument() {
     const doc = await createDocument();
     setDocuments((prev) => [doc, ...prev]);
     router.push(getDocUrl(doc));
   }
+
+  async function confirmDelete() {
+    if (!deleteTarget) return;
+    await deleteDocument(deleteTarget.id);
+    setDocuments((prev) => prev.filter((d) => d.id !== deleteTarget.id));
+    if ((deleteTarget.shortId ?? deleteTarget.id.slice(0, 8)) === activeShortId) {
+      router.push("/docs");
+    }
+    setDeleteTarget(null);
+  }
+
+  // ── Folder actions ─────────────────────────────────────────────────────────
 
   function handleNewFolder() {
     setCreatingFolder(true);
@@ -111,7 +193,6 @@ export default function Sidebar() {
     if (!name) return;
     const folder = await createFolder(name);
     setFolders((prev) => [...prev, folder]);
-    // Default new folder to expanded
     setExpandedGroups((prev) => {
       const next = { ...prev, [folder.id]: true };
       writeExpandedState(next);
@@ -144,15 +225,40 @@ export default function Sidebar() {
     setDeleteFolderTarget(null);
   }
 
-  async function confirmDelete() {
-    if (!deleteTarget) return;
-    await deleteDocument(deleteTarget.id);
-    setDocuments((prev) => prev.filter((d) => d.id !== deleteTarget.id));
-    if ((deleteTarget.shortId ?? deleteTarget.id.slice(0, 8)) === activeShortId) {
-      router.push("/docs");
-    }
-    setDeleteTarget(null);
+  // ── Drag-and-drop handlers ─────────────────────────────────────────────────
+
+  function handleDragOver(e: React.DragEvent, groupId: string) {
+    e.preventDefault();
+    e.dataTransfer.dropEffect = "move";
+    // Avoid redundant state updates (dragover fires many times per second)
+    setDropTargetId((prev) => (prev === groupId ? prev : groupId));
   }
+
+  function handleDragLeave(e: React.DragEvent) {
+    // Only clear when the pointer truly leaves the drop-target element,
+    // not when it moves between child elements inside it.
+    if (!e.relatedTarget || !e.currentTarget.contains(e.relatedTarget as Node)) {
+      setDropTargetId(null);
+    }
+  }
+
+  async function handleDrop(e: React.DragEvent, folderId: string | null) {
+    e.preventDefault();
+    const docId = draggedDocId;
+    setDropTargetId(null);
+    setDraggedDocId(null);
+    if (!docId) return;
+    const doc = documents.find((d) => d.id === docId);
+    // No-op if already in the target folder
+    if (doc && (doc.folderId ?? null) === folderId) return;
+    // Optimistic update first, then persist
+    setDocuments((prev) =>
+      prev.map((d) => (d.id === docId ? { ...d, folderId } : d))
+    );
+    await assignDocumentToFolder(docId, folderId);
+  }
+
+  // ── Derived data ───────────────────────────────────────────────────────────
 
   const filtered = query.trim()
     ? documents.filter((d) =>
@@ -160,54 +266,22 @@ export default function Sidebar() {
       )
     : documents;
 
-  // DocRow is intentionally an inner component — same pattern as before.
-  // It has no effects or focus behaviour so remounting is harmless.
-  function DocRow({ doc }: { doc: Document }) {
-    const docShortId = doc.shortId ?? doc.id.slice(0, 8);
-    const isActive = docShortId === activeShortId;
-    return (
-      <li className="px-0 py-0.5">
-        <div
-          className={`group flex items-center mx-3 rounded-md transition-colors ${
-            isActive ? "bg-[#E9E8E8]" : "hover:bg-[#E9E8E8]"
-          }`}
-        >
-          <button
-            onClick={() => router.push(getDocUrl(doc))}
-            className="flex-1 min-w-0 text-left px-3 py-2"
-          >
-            <p className="text-sm font-semibold text-gray-800 truncate">
-              {doc.title || "Untitled"}
-            </p>
-            <p className="text-xs text-gray-400 mt-0.5">{formatDate(doc.updatedAt)}</p>
-          </button>
-          <button
-            onClick={() =>
-              setDeleteTarget({ id: doc.id, shortId: doc.shortId, title: doc.title })
-            }
-            aria-label={`Delete ${doc.title || "Untitled"}`}
-            className="shrink-0 mr-2 w-8 h-8 flex items-center justify-center rounded opacity-0 group-hover:opacity-100 focus:opacity-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-gray-400 transition-opacity hover:bg-[#D2D1D1]"
-            style={{ color: "#8E8B87" }}
-          >
-            <span className="material-symbols-outlined" style={{ fontSize: 20 }}>delete</span>
-          </button>
-        </div>
-      </li>
-    );
-  }
-
   const unfiledDocs = documents.filter((d) => !d.folderId);
 
-  // Shared class for folder group action icon buttons
   const folderActionBtn =
     "shrink-0 w-6 h-6 flex items-center justify-center rounded opacity-0 group-hover:opacity-100 focus:opacity-100 focus:outline-none hover:bg-[#D2D1D1] transition-opacity";
+
+  // ── Render ─────────────────────────────────────────────────────────────────
 
   return (
     <>
       <aside className="w-full md:w-[260px] md:shrink-0 flex flex-col border-b md:border-b-0 md:border-r border-gray-200 bg-[#F9F8F7] overflow-hidden">
         {/* Header */}
         <div className="p-4 border-b border-gray-200 shrink-0 flex items-center gap-2">
-          <span className="material-symbols-outlined text-blue-600" style={{ fontSize: 40 }}>
+          <span
+            className="material-symbols-outlined text-blue-600"
+            style={{ fontSize: 40 }}
+          >
             book_4
           </span>
           <span className="text-lg font-semibold text-gray-800">Memo</span>
@@ -251,16 +325,34 @@ export default function Sidebar() {
               No documents yet. Create one to get started.
             </p>
           ) : query.trim() ? (
-            /* Flat search results */
+            /* Flat search results — no grouping, no drag target */
             filtered.length === 0 ? (
               <p className="p-4 text-sm text-gray-400">
                 No results for &ldquo;{query}&rdquo;
               </p>
             ) : (
               <ul>
-                {filtered.map((doc) => (
-                  <DocRow key={doc.id} doc={doc} />
-                ))}
+                {filtered.map((doc) => {
+                  const docShortId = doc.shortId ?? doc.id.slice(0, 8);
+                  return (
+                    <DocRow
+                      key={doc.id}
+                      doc={doc}
+                      isActive={docShortId === activeShortId}
+                      isDragged={false}
+                      onNavigate={() => router.push(getDocUrl(doc))}
+                      onDelete={() =>
+                        setDeleteTarget({ id: doc.id, shortId: doc.shortId, title: doc.title })
+                      }
+                      onDragStart={(e) => {
+                        e.dataTransfer.setData("text/plain", doc.id);
+                        e.dataTransfer.effectAllowed = "move";
+                        setDraggedDocId(doc.id);
+                      }}
+                      onDragEnd={() => setDraggedDocId(null)}
+                    />
+                  );
+                })}
               </ul>
             )
           ) : (
@@ -270,7 +362,12 @@ export default function Sidebar() {
               <li>
                 <button
                   onClick={() => toggleGroup("unfiled")}
-                  className="w-full flex items-center gap-1 px-3 py-1 text-xs font-semibold text-gray-500 uppercase tracking-wide hover:text-gray-700 transition-colors select-none"
+                  onDragOver={(e) => handleDragOver(e, "unfiled")}
+                  onDragLeave={handleDragLeave}
+                  onDrop={(e) => handleDrop(e, null)}
+                  className={`w-full flex items-center gap-1 px-3 py-1 rounded-md text-xs font-semibold text-gray-500 uppercase tracking-wide hover:text-gray-700 transition-colors select-none ${
+                    dropTargetId === "unfiled" ? "bg-[#E9E8E8]" : ""
+                  }`}
                 >
                   <span
                     className={`material-symbols-outlined transition-transform duration-150 ${
@@ -289,7 +386,27 @@ export default function Sidebar() {
                         No unfiled documents
                       </li>
                     ) : (
-                      unfiledDocs.map((doc) => <DocRow key={doc.id} doc={doc} />)
+                      unfiledDocs.map((doc) => {
+                        const docShortId = doc.shortId ?? doc.id.slice(0, 8);
+                        return (
+                          <DocRow
+                            key={doc.id}
+                            doc={doc}
+                            isActive={docShortId === activeShortId}
+                            isDragged={draggedDocId === doc.id}
+                            onNavigate={() => router.push(getDocUrl(doc))}
+                            onDelete={() =>
+                              setDeleteTarget({ id: doc.id, shortId: doc.shortId, title: doc.title })
+                            }
+                            onDragStart={(e) => {
+                              e.dataTransfer.setData("text/plain", doc.id);
+                              e.dataTransfer.effectAllowed = "move";
+                              setDraggedDocId(doc.id);
+                            }}
+                            onDragEnd={() => setDraggedDocId(null)}
+                          />
+                        );
+                      })
                     )}
                   </ul>
                 )}
@@ -304,7 +421,7 @@ export default function Sidebar() {
                 return (
                   <li key={folder.id}>
                     {isRenaming ? (
-                      /* Inline rename input */
+                      /* Inline rename input — no drag events while renaming */
                       <div className="flex items-center gap-1 px-3 py-1">
                         <span
                           className={`material-symbols-outlined transition-transform duration-150 shrink-0 ${
@@ -328,8 +445,15 @@ export default function Sidebar() {
                         />
                       </div>
                     ) : (
-                      /* Normal header with hover actions */
-                      <div className="group flex items-center px-3 py-1">
+                      /* Normal header: drop target + hover actions */
+                      <div
+                        className={`group flex items-center px-3 py-1 rounded-md ${
+                          dropTargetId === folder.id ? "bg-[#E9E8E8]" : ""
+                        }`}
+                        onDragOver={(e) => handleDragOver(e, folder.id)}
+                        onDragLeave={handleDragLeave}
+                        onDrop={(e) => handleDrop(e, folder.id)}
+                      >
                         <button
                           onClick={() => toggleGroup(folder.id)}
                           className="flex-1 min-w-0 flex items-center gap-1 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide hover:text-gray-700 transition-colors select-none"
@@ -377,7 +501,27 @@ export default function Sidebar() {
                             No documents
                           </li>
                         ) : (
-                          folderDocs.map((doc) => <DocRow key={doc.id} doc={doc} />)
+                          folderDocs.map((doc) => {
+                            const docShortId = doc.shortId ?? doc.id.slice(0, 8);
+                            return (
+                              <DocRow
+                                key={doc.id}
+                                doc={doc}
+                                isActive={docShortId === activeShortId}
+                                isDragged={draggedDocId === doc.id}
+                                onNavigate={() => router.push(getDocUrl(doc))}
+                                onDelete={() =>
+                                  setDeleteTarget({ id: doc.id, shortId: doc.shortId, title: doc.title })
+                                }
+                                onDragStart={(e) => {
+                                  e.dataTransfer.setData("text/plain", doc.id);
+                                  e.dataTransfer.effectAllowed = "move";
+                                  setDraggedDocId(doc.id);
+                                }}
+                                onDragEnd={() => setDraggedDocId(null)}
+                              />
+                            );
+                          })
                         )}
                       </ul>
                     )}
@@ -435,7 +579,7 @@ export default function Sidebar() {
       {deleteTarget && (
         <ConfirmDeleteModal
           title="Delete this document?"
-          body={`“${deleteTarget.title || "Untitled"}” will be permanently removed. You can’t undo this.`}
+          body={`"${deleteTarget.title || "Untitled"}" will be permanently removed. You can't undo this.`}
           onConfirm={confirmDelete}
           onCancel={() => setDeleteTarget(null)}
         />
@@ -445,7 +589,7 @@ export default function Sidebar() {
       {deleteFolderTarget && (
         <ConfirmDeleteModal
           title="Delete this folder?"
-          body={`“${deleteFolderTarget.name}” will be deleted. Documents inside it will be moved to Unfiled.`}
+          body={`"${deleteFolderTarget.name}" will be deleted. Documents inside it will be moved to Unfiled.`}
           onConfirm={confirmDeleteFolder}
           onCancel={() => setDeleteFolderTarget(null)}
         />
