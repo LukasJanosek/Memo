@@ -68,13 +68,13 @@ export default function Sidebar() {
           <span className="text-lg font-semibold text-gray-800">Memo</span>
         </div>
 
-        {/* New document button */}
+        {/* Create document button */}
         <div className="p-3 border-b border-gray-200 shrink-0">
           <button
             onClick={handleNewDocument}
             className="w-full rounded-md bg-blue-600 px-3 py-2 text-sm font-medium text-white hover:bg-blue-700 transition-colors"
           >
-            New document
+            Create document
           </button>
         </div>
 

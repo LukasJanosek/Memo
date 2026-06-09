@@ -20,7 +20,7 @@ export default function DocsPage() {
         onClick={handleNewDocument}
         className="px-4 py-2 rounded-lg bg-blue-600 text-sm font-medium text-white hover:bg-blue-700 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
       >
-        New document
+        Create document
       </button>
     </div>
   );
