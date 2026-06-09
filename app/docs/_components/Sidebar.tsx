@@ -419,7 +419,12 @@ export default function Sidebar() {
                 const isRenaming = renamingFolderId === folder.id;
 
                 return (
-                  <li key={folder.id}>
+                  <li
+                    key={folder.id}
+                    onDragOver={(e) => handleDragOver(e, folder.id)}
+                    onDragLeave={handleDragLeave}
+                    onDrop={(e) => handleDrop(e, folder.id)}
+                  >
                     {isRenaming ? (
                       /* Inline rename input — no drag events while renaming */
                       <div className="flex items-center gap-1 px-3 py-1">
@@ -445,14 +450,11 @@ export default function Sidebar() {
                         />
                       </div>
                     ) : (
-                      /* Normal header: drop target + hover actions */
+                      /* Normal header: hover actions + drop highlight */
                       <div
                         className={`group flex items-center px-3 py-1 rounded-md ${
                           dropTargetId === folder.id ? "bg-[#E9E8E8]" : ""
                         }`}
-                        onDragOver={(e) => handleDragOver(e, folder.id)}
-                        onDragLeave={handleDragLeave}
-                        onDrop={(e) => handleDrop(e, folder.id)}
                       >
                         <button
                           onClick={() => toggleGroup(folder.id)}
