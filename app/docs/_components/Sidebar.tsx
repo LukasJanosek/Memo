@@ -57,16 +57,16 @@ function DocRow({
       <div
         className={`group flex items-center mx-3 rounded-md transition-colors ${
           isDragged ? "opacity-50" : ""
-        } ${isActive ? "bg-[#E9E8E8]" : "hover:bg-[#E9E8E8]"}`}
+        } ${isActive ? "bg-[#E9E8E8] dark:bg-gray-700" : "hover:bg-[#E9E8E8] dark:hover:bg-gray-700"}`}
       >
         <button
           onClick={onNavigate}
           className="flex-1 min-w-0 text-left px-3 py-2"
         >
-          <p className="text-sm font-semibold text-gray-800 truncate">
+          <p className="text-sm font-semibold text-gray-800 dark:text-gray-200 truncate">
             {doc.title || "Untitled"}
           </p>
-          <p className="text-xs text-gray-400 mt-0.5">
+          <p className="text-xs text-gray-400 dark:text-gray-500 mt-0.5">
             {new Date(doc.updatedAt).toLocaleDateString(undefined, {
               month: "short",
               day: "numeric",
@@ -77,7 +77,7 @@ function DocRow({
         <button
           onClick={onDelete}
           aria-label={`Delete ${doc.title || "Untitled"}`}
-          className="shrink-0 mr-2 w-8 h-8 flex items-center justify-center rounded opacity-0 group-hover:opacity-100 focus:opacity-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-gray-400 transition-opacity hover:bg-[#D2D1D1]"
+          className="shrink-0 mr-2 w-8 h-8 flex items-center justify-center rounded opacity-0 group-hover:opacity-100 focus:opacity-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-gray-400 transition-opacity hover:bg-[#D2D1D1] dark:hover:bg-gray-600"
           style={{ color: "#8E8B87" }}
         >
           <span className="material-symbols-outlined" style={{ fontSize: 20 }}>
@@ -270,26 +270,26 @@ export default function Sidebar() {
   const unfiledDocs = documents.filter((d) => !d.folderId);
 
   const folderActionBtn =
-    "shrink-0 w-6 h-6 flex items-center justify-center rounded opacity-0 group-hover:opacity-100 focus:opacity-100 focus:outline-none hover:bg-[#D2D1D1] transition-opacity";
+    "shrink-0 w-6 h-6 flex items-center justify-center rounded opacity-0 group-hover:opacity-100 focus:opacity-100 focus:outline-none hover:bg-[#D2D1D1] dark:hover:bg-gray-600 transition-opacity";
 
   // ── Render ─────────────────────────────────────────────────────────────────
 
   return (
     <>
-      <aside className="w-full md:w-[260px] md:shrink-0 flex flex-col border-b md:border-b-0 md:border-r border-gray-200 bg-[#F9F8F7] overflow-hidden">
+      <aside className="w-full md:w-[260px] md:shrink-0 flex flex-col border-b md:border-b-0 md:border-r border-gray-200 dark:border-gray-700 bg-[#F9F8F7] dark:bg-gray-800 overflow-hidden">
         {/* Header */}
-        <div className="p-4 border-b border-gray-200 shrink-0 flex items-center gap-2">
+        <div className="p-4 border-b border-gray-200 dark:border-gray-700 shrink-0 flex items-center gap-2">
           <span
             className="material-symbols-outlined text-blue-600"
             style={{ fontSize: 40 }}
           >
             book_4
           </span>
-          <span className="text-lg font-semibold text-gray-800">Memo</span>
+          <span className="text-lg font-semibold text-gray-800 dark:text-gray-100">Memo</span>
         </div>
 
         {/* Action buttons */}
-        <div className="p-3 border-b border-gray-200 shrink-0 flex gap-2 items-stretch">
+        <div className="p-3 border-b border-gray-200 dark:border-gray-700 shrink-0 flex gap-2 items-stretch">
           <button
             onClick={handleNewDocument}
             className="flex-1 rounded-md bg-blue-600 px-3 py-2 text-sm font-medium text-white hover:bg-blue-700 transition-colors"
@@ -300,7 +300,7 @@ export default function Sidebar() {
             onClick={handleNewFolder}
             title="New folder"
             aria-label="New folder"
-            className="shrink-0 w-10 rounded-md border border-gray-300 bg-white flex items-center justify-center text-gray-600 hover:bg-gray-50 hover:border-gray-400 transition-colors"
+            className="shrink-0 w-10 rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 flex items-center justify-center text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-600 hover:border-gray-400 dark:hover:border-gray-500 transition-colors"
           >
             <span className="material-symbols-outlined" style={{ fontSize: 18 }}>
               create_new_folder
@@ -309,26 +309,26 @@ export default function Sidebar() {
         </div>
 
         {/* Search */}
-        <div className="p-3 border-b border-gray-200 shrink-0">
+        <div className="p-3 border-b border-gray-200 dark:border-gray-700 shrink-0">
           <input
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search documents…"
-            className="w-full rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="w-full rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 px-3 py-1.5 text-sm text-gray-800 dark:text-gray-200 placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500"
           />
         </div>
 
         {/* Document list */}
         <div className="flex-1 overflow-y-auto py-1">
           {documents.length === 0 ? (
-            <p className="p-4 text-sm text-gray-400">
+            <p className="p-4 text-sm text-gray-400 dark:text-gray-500">
               No documents yet. Create one to get started.
             </p>
           ) : query.trim() ? (
             /* Flat search results — no grouping, no drag target */
             filtered.length === 0 ? (
-              <p className="p-4 text-sm text-gray-400">
+              <p className="p-4 text-sm text-gray-400 dark:text-gray-500">
                 No results for &ldquo;{query}&rdquo;
               </p>
             ) : (
@@ -366,8 +366,8 @@ export default function Sidebar() {
                   onDragOver={(e) => handleDragOver(e, "unfiled")}
                   onDragLeave={handleDragLeave}
                   onDrop={(e) => handleDrop(e, null)}
-                  className={`w-full flex items-center gap-1 px-3 py-1 rounded-md text-xs font-semibold text-gray-500 uppercase tracking-wide hover:text-gray-700 transition-colors select-none ${
-                    dropTargetId === "unfiled" ? "bg-[#E9E8E8]" : ""
+                  className={`w-full flex items-center gap-1 px-3 py-1 rounded-md text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide hover:text-gray-700 dark:hover:text-gray-200 transition-colors select-none ${
+                    dropTargetId === "unfiled" ? "bg-[#E9E8E8] dark:bg-gray-700" : ""
                   }`}
                 >
                   <span
@@ -383,7 +383,7 @@ export default function Sidebar() {
                 {isExpanded("unfiled") && (
                   <ul>
                     {unfiledDocs.length === 0 ? (
-                      <li className="px-7 py-1 text-xs text-gray-400 italic">
+                      <li className="px-7 py-1 text-xs text-gray-400 dark:text-gray-500 italic">
                         Nothing here yet
                       </li>
                     ) : (
@@ -447,19 +447,19 @@ export default function Sidebar() {
                             if (e.key === "Escape") setRenamingFolderId(null);
                           }}
                           onBlur={commitRenameFolder}
-                          className="flex-1 min-w-0 text-xs font-semibold uppercase tracking-wide bg-transparent border-b border-blue-500 outline-none text-gray-600 pb-px"
+                          className="flex-1 min-w-0 text-xs font-semibold uppercase tracking-wide bg-transparent border-b border-blue-500 outline-none text-gray-600 dark:text-gray-300 pb-px"
                         />
                       </div>
                     ) : (
                       /* Normal header: hover actions + drop highlight */
                       <div
                         className={`group flex items-center px-3 py-1 rounded-md ${
-                          dropTargetId === folder.id ? "bg-[#E9E8E8]" : ""
+                          dropTargetId === folder.id ? "bg-[#E9E8E8] dark:bg-gray-700" : ""
                         }`}
                       >
                         <button
                           onClick={() => toggleGroup(folder.id)}
-                          className="flex-1 min-w-0 flex items-center gap-1 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide hover:text-gray-700 transition-colors select-none"
+                          className="flex-1 min-w-0 flex items-center gap-1 text-left text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide hover:text-gray-700 dark:hover:text-gray-200 transition-colors select-none"
                         >
                           <span
                             className={`material-symbols-outlined transition-transform duration-150 shrink-0 ${
@@ -500,7 +500,7 @@ export default function Sidebar() {
                     {expanded && (
                       <ul>
                         {folderDocs.length === 0 ? (
-                          <li className="px-7 py-1 text-xs text-gray-400 italic">
+                          <li className="px-7 py-1 text-xs text-gray-400 dark:text-gray-500 italic">
                             No documents
                           </li>
                         ) : (
@@ -535,9 +535,9 @@ export default function Sidebar() {
               {/* ── Create folder inline input ── */}
               {creatingFolder && (
                 <li>
-                  <div className="flex items-center gap-1.5 mx-3 my-0.5 rounded-md border border-blue-400 bg-white px-2 py-1">
+                  <div className="flex items-center gap-1.5 mx-3 my-0.5 rounded-md border border-blue-400 dark:border-blue-500 bg-white dark:bg-gray-700 px-2 py-1">
                     <span
-                      className="material-symbols-outlined shrink-0 text-gray-400"
+                      className="material-symbols-outlined shrink-0 text-gray-400 dark:text-gray-500"
                       style={{ fontSize: 14 }}
                     >
                       folder
@@ -553,7 +553,7 @@ export default function Sidebar() {
                       }}
                       onBlur={cancelCreateFolder}
                       placeholder="Folder name…"
-                      className="flex-1 min-w-0 text-sm outline-none bg-transparent"
+                      className="flex-1 min-w-0 text-sm outline-none bg-transparent text-gray-800 dark:text-gray-200 placeholder-gray-400 dark:placeholder-gray-500"
                     />
                   </div>
                 </li>
@@ -564,7 +564,7 @@ export default function Sidebar() {
                 <li>
                   <button
                     onClick={handleNewFolder}
-                    className="w-full flex items-center gap-1 px-4 py-1.5 text-xs text-gray-400 hover:text-blue-600 transition-colors"
+                    className="w-full flex items-center gap-1 px-4 py-1.5 text-xs text-gray-400 dark:text-gray-500 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
                   >
                     <span className="material-symbols-outlined" style={{ fontSize: 14 }}>
                       add
@@ -578,7 +578,7 @@ export default function Sidebar() {
         </div>
 
         {/* Theme toggle */}
-        <div className="shrink-0 border-t border-gray-200 p-2">
+        <div className="shrink-0 border-t border-gray-200 dark:border-gray-700 p-2">
           <ThemeToggle />
         </div>
       </aside>

@@ -57,7 +57,7 @@ function Modal({ title, body, onConfirm, onCancel }: Props) {
         aria-modal="true"
         aria-labelledby="delete-modal-title"
         onClick={(e) => e.stopPropagation()}
-        className={`w-[440px] bg-white rounded-2xl p-6 shadow-xl transition-all duration-150 ease-out ${
+        className={`w-[440px] bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-xl transition-all duration-150 ease-out ${
           visible ? "opacity-100 scale-100" : "opacity-0 scale-95"
         }`}
       >
@@ -67,17 +67,17 @@ function Modal({ title, body, onConfirm, onCancel }: Props) {
           </span>
         </div>
 
-        <h2 id="delete-modal-title" className="text-lg font-semibold text-gray-900 text-center mb-2">
+        <h2 id="delete-modal-title" className="text-lg font-semibold text-gray-900 dark:text-gray-100 text-center mb-2">
           {title}
         </h2>
 
-        <p className="text-sm text-gray-500 text-center mb-6">{body}</p>
+        <p className="text-sm text-gray-500 dark:text-gray-400 text-center mb-6">{body}</p>
 
         <div className="flex gap-3">
           <button
             ref={cancelRef}
             onClick={onCancel}
-            className="flex-1 px-4 py-2 rounded-lg border border-gray-300 text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-gray-400"
+            className="flex-1 px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 text-sm font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-gray-400"
           >
             Cancel
           </button>
