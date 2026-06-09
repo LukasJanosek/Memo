@@ -358,7 +358,7 @@ export default function Sidebar() {
           ) : (
             /* Grouped view */
             <ul className="space-y-1">
-              {/* ── Unfiled ── */}
+              {/* ── Ungrouped ── */}
               <li>
                 <button
                   onClick={() => toggleGroup("unfiled")}
@@ -377,13 +377,13 @@ export default function Sidebar() {
                   >
                     chevron_right
                   </span>
-                  Unfiled
+                  Ungrouped
                 </button>
                 {isExpanded("unfiled") && (
                   <ul>
                     {unfiledDocs.length === 0 ? (
                       <li className="px-7 py-1 text-xs text-gray-400 italic">
-                        No unfiled documents
+                        Nothing here yet
                       </li>
                     ) : (
                       unfiledDocs.map((doc) => {
@@ -591,7 +591,7 @@ export default function Sidebar() {
       {deleteFolderTarget && (
         <ConfirmDeleteModal
           title="Delete this folder?"
-          body={`"${deleteFolderTarget.name}" will be deleted. Documents inside it will be moved to Unfiled.`}
+          body={`"${deleteFolderTarget.name}" will be deleted. Documents inside it will be moved to Ungrouped.`}
           onConfirm={confirmDeleteFolder}
           onCancel={() => setDeleteFolderTarget(null)}
         />
