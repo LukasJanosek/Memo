@@ -523,7 +523,7 @@ export default function Sidebar() {
                     ) : (
                       /* Normal header: hover actions + drop highlight */
                       <div
-                        className={`group flex items-center px-3 py-1 rounded-md ${
+                        className={`group flex items-center gap-1 px-3 py-1 rounded-md ${
                           dropTargetId === folder.id ? "bg-[#E9E8E8] dark:bg-gray-700" : ""
                         }`}
                       >
