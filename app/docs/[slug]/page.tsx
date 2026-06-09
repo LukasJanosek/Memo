@@ -75,10 +75,10 @@ export default function EditorPage() {
   if (!doc) {
     return (
       <div className="flex h-full flex-col items-center justify-center gap-6">
-        <span className="material-symbols-outlined text-gray-400" style={{ fontSize: 48 }}>
+        <span className="material-symbols-outlined text-gray-400 dark:text-gray-500" style={{ fontSize: 48 }}>
           visibility_off
         </span>
-        <p className="text-base font-semibold text-gray-700 text-center max-w-xs">
+        <p className="text-base font-semibold text-gray-700 dark:text-gray-300 text-center max-w-xs">
           Looks like this document has been deleted or never existed.
         </p>
         <Link
@@ -100,18 +100,18 @@ export default function EditorPage() {
           onChange={handleTitleChange}
           onKeyDown={handleTitleKeyDown}
           placeholder="Untitled"
-          className="w-full text-2xl font-bold text-gray-900 placeholder-gray-300 border-none outline-none bg-transparent mb-4 shrink-0"
+          className="w-full text-2xl font-bold text-gray-900 dark:text-gray-100 placeholder-gray-300 dark:placeholder-gray-600 border-none outline-none bg-transparent mb-4 shrink-0"
         />
 
         {/* Edit / Preview segmented control */}
-        <div role="group" aria-label="Editor mode" className="flex gap-1 mb-3 shrink-0 bg-gray-100 rounded-lg p-1 self-start">
+        <div role="group" aria-label="Editor mode" className="flex gap-1 mb-3 shrink-0 bg-gray-100 dark:bg-gray-800 rounded-lg p-1 self-start">
           <button
             onClick={() => setMode("edit")}
             aria-pressed={mode === "edit"}
             className={`px-4 py-1.5 text-sm font-medium rounded-md transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${
               mode === "edit"
-                ? "bg-white text-gray-800 shadow-sm"
-                : "text-gray-500 hover:bg-gray-200"
+                ? "bg-white dark:bg-gray-700 text-gray-800 dark:text-gray-100 shadow-sm"
+                : "text-gray-500 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-700"
             }`}
           >
             Edit
@@ -121,8 +121,8 @@ export default function EditorPage() {
             aria-pressed={mode === "preview"}
             className={`px-4 py-1.5 text-sm font-medium rounded-md transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${
               mode === "preview"
-                ? "bg-white text-gray-800 shadow-sm"
-                : "text-gray-500 hover:bg-gray-200"
+                ? "bg-white dark:bg-gray-700 text-gray-800 dark:text-gray-100 shadow-sm"
+                : "text-gray-500 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-700"
             }`}
           >
             Preview
@@ -135,11 +135,11 @@ export default function EditorPage() {
             value={doc.body}
             onChange={handleBodyChange}
             placeholder="Start writing…"
-            className="flex-1 w-full resize-none text-gray-700 placeholder-gray-300 border-none outline-none bg-transparent text-sm leading-relaxed"
+            className="flex-1 w-full resize-none text-gray-700 dark:text-gray-300 placeholder-gray-300 dark:placeholder-gray-600 border-none outline-none bg-transparent text-sm leading-relaxed"
           />
         ) : (
           <div
-            className="flex-1 overflow-y-auto text-sm text-gray-700 leading-relaxed
+            className="flex-1 overflow-y-auto text-sm text-gray-700 dark:text-gray-300 leading-relaxed
               [&_h1]:text-2xl [&_h1]:font-bold [&_h1]:mt-6 [&_h1]:mb-2
               [&_h2]:text-xl [&_h2]:font-semibold [&_h2]:mt-5 [&_h2]:mb-2
               [&_h3]:text-lg [&_h3]:font-semibold [&_h3]:mt-4 [&_h3]:mb-1
@@ -155,8 +155,8 @@ export default function EditorPage() {
         )}
       </div>
 
-      <div className="shrink-0 border-t border-gray-200 px-6 py-3">
-        <span className="text-sm text-gray-400">
+      <div className="shrink-0 border-t border-gray-200 dark:border-gray-700 px-6 py-3">
+        <span className="text-sm text-gray-400 dark:text-gray-500">
           {doc.body.trim().split(/\s+/).filter(Boolean).length} words
         </span>
       </div>

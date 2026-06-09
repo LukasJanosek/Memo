@@ -13,7 +13,7 @@ export default function DocsPage() {
 
   return (
     <div className="flex h-full flex-col items-center justify-center gap-6">
-      <p className="text-base font-semibold text-gray-700 text-center max-w-xs">
+      <p className="text-base font-semibold text-gray-700 dark:text-gray-300 text-center max-w-xs">
         Select a document to get started
       </p>
       <button
