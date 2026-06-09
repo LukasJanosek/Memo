@@ -69,3 +69,30 @@ Clicking Cancel or the backdrop closes the modal without deleting
 Clicking Delete executes the deletion and closes the modal
 Trap focus inside the modal while open
 Escape key triggers Cancel
+
+---
+
+# Sidebar Pill-Style Navigation
+
+## Prompt used
+
+Update the sidebar styling to match a pill-style navigation pattern.
+Sidebar background
+Set the sidebar background color to #F9F8F7.
+Document row hover — pill style
+When a document row is hovered, apply a pill-shaped highlight:
+
+Background #E9E8E8
+Rounded corners — use rounded-xl for a well-rounded pill (match the softness in the reference image)
+The pill should have small horizontal margin on both sides (e.g. mx-2) so there is a visible gap between the pill edge and the sidebar edge — the pill should not bleed to the sidebar walls
+Vertical padding inside the row should give it enough height to feel like a button (e.g. py-2)
+
+Delete button
+
+Hidden by default (opacity-0)
+Visible only on row hover (group-hover:opacity-100)
+Color #8E8B87
+No background or border — icon sits inline at the trailing end of the row
+Use Tailwind group on the row element and group-hover:opacity-100 on the delete button
+
+Apply transition-colors or transition-opacity where appropriate for smooth hover feedback.
