@@ -12,6 +12,9 @@ import {
   renameFolder,
   deleteFolder,
   assignDocumentToFolder,
+  getTrashDocuments,
+  restoreDocument,
+  emptyTrash,
 } from "@/lib/db";
 import { Document } from "@/types/document";
 import { Folder } from "@/types/folder";
@@ -89,6 +92,44 @@ function DocRow({
   );
 }
 
+// ─── TrashDocRow ─────────────────────────────────────────────────────────────
+
+interface TrashDocRowProps {
+  doc: Document;
+  onRestore: () => void;
+}
+
+function TrashDocRow({ doc, onRestore }: TrashDocRowProps) {
+  return (
+    <li className="px-0 py-0.5">
+      <div className="group flex items-center mx-3 rounded-md transition-colors hover:bg-[#E9E8E8] dark:hover:bg-gray-700">
+        <div className="flex-1 min-w-0 px-3 py-2">
+          <p className="text-sm font-semibold text-gray-500 dark:text-gray-400 truncate">
+            {doc.title || "Untitled"}
+          </p>
+          <p className="text-xs text-gray-400 dark:text-gray-500 mt-0.5">
+            {new Date(doc.deletedAt!).toLocaleDateString(undefined, {
+              month: "short",
+              day: "numeric",
+              year: "numeric",
+            })}
+          </p>
+        </div>
+        <button
+          onClick={onRestore}
+          aria-label={`Restore ${doc.title || "Untitled"}`}
+          className="shrink-0 mr-2 w-8 h-8 flex items-center justify-center rounded opacity-0 group-hover:opacity-100 focus:opacity-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-gray-400 transition-opacity hover:bg-[#D2D1D1] dark:hover:bg-gray-600"
+          style={{ color: "#8E8B87" }}
+        >
+          <span className="material-symbols-outlined" style={{ fontSize: 20 }}>
+            restore
+          </span>
+        </button>
+      </div>
+    </li>
+  );
+}
+
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 
 const LS_KEY = "sidebar-folder-expanded";
@@ -121,6 +162,11 @@ export default function Sidebar() {
     () => (typeof window !== "undefined" ? readExpandedState() : {})
   );
 
+  // Trash
+  const [trashedDocuments, setTrashedDocuments] = useState<Document[]>([]);
+  const [trashExpanded, setTrashExpanded] = useState(true);
+  const [emptyTrashConfirm, setEmptyTrashConfirm] = useState(false);
+
   // Document delete
   const [deleteTarget, setDeleteTarget] = useState<DeleteTarget | null>(null);
 
@@ -142,6 +188,7 @@ export default function Sidebar() {
   useEffect(() => {
     getAllDocuments().then(setDocuments);
     getFolders().then(setFolders);
+    getTrashDocuments().then(setTrashedDocuments);
   }, [pathname]);
 
   const segments = pathname.split("/");
@@ -172,12 +219,35 @@ export default function Sidebar() {
 
   async function confirmDelete() {
     if (!deleteTarget) return;
+    const now = Date.now();
     await deleteDocument(deleteTarget.id);
+    const moved = documents.find((d) => d.id === deleteTarget.id);
     setDocuments((prev) => prev.filter((d) => d.id !== deleteTarget.id));
+    if (moved) {
+      setTrashedDocuments((prev) => [{ ...moved, deletedAt: now }, ...prev]);
+    }
     if ((deleteTarget.shortId ?? deleteTarget.id.slice(0, 8)) === activeShortId) {
       router.push("/docs");
     }
     setDeleteTarget(null);
+  }
+
+  async function handleRestore(id: string) {
+    await restoreDocument(id);
+    const moved = trashedDocuments.find((d) => d.id === id);
+    setTrashedDocuments((prev) => prev.filter((d) => d.id !== id));
+    if (moved) {
+      const restored = { ...moved, deletedAt: null };
+      setDocuments((prev) =>
+        [restored, ...prev].sort((a, b) => b.updatedAt - a.updatedAt)
+      );
+    }
+  }
+
+  async function handleEmptyTrash() {
+    await emptyTrash();
+    setTrashedDocuments([]);
+    setEmptyTrashConfirm(false);
   }
 
   // ── Folder actions ─────────────────────────────────────────────────────────
@@ -575,6 +645,56 @@ export default function Sidebar() {
               )}
             </ul>
           )}
+
+          {/* ── Trash ── */}
+          {!query.trim() && (
+            <div className="mt-2 border-t border-gray-200 dark:border-gray-700">
+              <div className="group flex items-center px-3 py-1">
+                <button
+                  onClick={() => setTrashExpanded((p) => !p)}
+                  className="flex-1 min-w-0 flex items-center gap-1 text-left text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide hover:text-gray-700 dark:hover:text-gray-200 transition-colors select-none"
+                >
+                  <span
+                    className={`material-symbols-outlined transition-transform duration-150 shrink-0 ${trashExpanded ? "rotate-90" : ""}`}
+                    style={{ fontSize: 15, color: "#9CA3AF" }}
+                  >
+                    chevron_right
+                  </span>
+                  Trash{trashedDocuments.length > 0 ? ` (${trashedDocuments.length})` : ""}
+                </button>
+                {trashedDocuments.length > 0 && (
+                  <button
+                    onClick={() => setEmptyTrashConfirm(true)}
+                    title="Empty Trash"
+                    aria-label="Empty Trash"
+                    className={folderActionBtn}
+                    style={{ color: "#8E8B87" }}
+                  >
+                    <span className="material-symbols-outlined" style={{ fontSize: 15 }}>
+                      delete_forever
+                    </span>
+                  </button>
+                )}
+              </div>
+              {trashExpanded && (
+                <ul>
+                  {trashedDocuments.length === 0 ? (
+                    <li className="px-7 py-1 text-xs text-gray-400 dark:text-gray-500 italic">
+                      Trash is empty
+                    </li>
+                  ) : (
+                    trashedDocuments.map((doc) => (
+                      <TrashDocRow
+                        key={doc.id}
+                        doc={doc}
+                        onRestore={() => handleRestore(doc.id)}
+                      />
+                    ))
+                  )}
+                </ul>
+              )}
+            </div>
+          )}
         </div>
 
         {/* Theme toggle */}
@@ -587,7 +707,7 @@ export default function Sidebar() {
       {deleteTarget && (
         <ConfirmDeleteModal
           title="Delete this document?"
-          body={`"${deleteTarget.title || "Untitled"}" will be permanently removed. You can't undo this.`}
+          body={`"${deleteTarget.title || "Untitled"}" will be moved to Trash.`}
           onConfirm={confirmDelete}
           onCancel={() => setDeleteTarget(null)}
         />
@@ -600,6 +720,16 @@ export default function Sidebar() {
           body={`"${deleteFolderTarget.name}" will be deleted. Documents inside it will be moved to Ungrouped.`}
           onConfirm={confirmDeleteFolder}
           onCancel={() => setDeleteFolderTarget(null)}
+        />
+      )}
+
+      {/* Empty trash modal */}
+      {emptyTrashConfirm && (
+        <ConfirmDeleteModal
+          title="Empty Trash?"
+          body={`${trashedDocuments.length} document${trashedDocuments.length === 1 ? "" : "s"} will be permanently deleted. You can't undo this.`}
+          onConfirm={handleEmptyTrash}
+          onCancel={() => setEmptyTrashConfirm(false)}
         />
       )}
     </>

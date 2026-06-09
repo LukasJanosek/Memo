@@ -6,4 +6,5 @@ export interface Document {
   createdAt: number;
   updatedAt: number;
   folderId?: string | null; // null = unfiled; optional for backward compat with existing docs
+  deletedAt?: number | null; // null/absent = active; timestamp = soft-deleted
 }
