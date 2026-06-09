@@ -80,8 +80,7 @@ function DocRow({
         <button
           onClick={onDelete}
           aria-label={`Delete ${doc.title || "Untitled"}`}
-          className="shrink-0 mr-2 w-8 h-8 flex items-center justify-center rounded opacity-0 group-hover:opacity-100 focus:opacity-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-gray-400 transition-opacity hover:bg-[#D2D1D1] dark:hover:bg-gray-600"
-          style={{ color: "#8E8B87" }}
+          className="shrink-0 mr-2 w-8 h-8 flex items-center justify-center rounded opacity-0 group-hover:opacity-100 focus:opacity-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-gray-400 transition-opacity hover:bg-[#D2D1D1] dark:hover:bg-gray-600 text-[#8E8B87] dark:text-gray-400"
         >
           <span className="material-symbols-outlined" style={{ fontSize: 20 }}>
             delete
@@ -118,8 +117,7 @@ function TrashDocRow({ doc, onRestore }: TrashDocRowProps) {
         <button
           onClick={onRestore}
           aria-label={`Restore ${doc.title || "Untitled"}`}
-          className="shrink-0 mr-2 w-8 h-8 flex items-center justify-center rounded opacity-0 group-hover:opacity-100 focus:opacity-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-gray-400 transition-opacity hover:bg-[#D2D1D1] dark:hover:bg-gray-600"
-          style={{ color: "#8E8B87" }}
+          className="shrink-0 mr-2 w-8 h-8 flex items-center justify-center rounded opacity-0 group-hover:opacity-100 focus:opacity-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-gray-400 transition-opacity hover:bg-[#D2D1D1] dark:hover:bg-gray-600 text-[#8E8B87] dark:text-gray-400"
         >
           <span className="material-symbols-outlined" style={{ fontSize: 20 }}>
             restore
@@ -340,7 +338,7 @@ export default function Sidebar() {
   const unfiledDocs = documents.filter((d) => !d.folderId);
 
   const folderActionBtn =
-    "shrink-0 w-8 h-8 flex items-center justify-center rounded opacity-0 group-hover:opacity-100 focus:opacity-100 focus:outline-none hover:bg-[#D2D1D1] dark:hover:bg-gray-600 transition-opacity";
+    "shrink-0 w-8 h-8 flex items-center justify-center rounded opacity-0 group-hover:opacity-100 focus:opacity-100 focus:outline-none hover:bg-[#D2D1D1] dark:hover:bg-gray-600 transition-opacity text-[#8E8B87] dark:text-gray-400";
 
   // ── Render ─────────────────────────────────────────────────────────────────
 
@@ -548,7 +546,6 @@ export default function Sidebar() {
                           }}
                           aria-label={`Rename ${folder.name}`}
                           className={folderActionBtn}
-                          style={{ color: "#8E8B87" }}
                         >
                           <span className="material-symbols-outlined" style={{ fontSize: 20 }}>
                             edit
@@ -558,7 +555,6 @@ export default function Sidebar() {
                           onClick={() => setDeleteFolderTarget(folder)}
                           aria-label={`Delete ${folder.name}`}
                           className={folderActionBtn}
-                          style={{ color: "#8E8B87" }}
                         >
                           <span className="material-symbols-outlined" style={{ fontSize: 20 }}>
                             delete
@@ -668,7 +664,6 @@ export default function Sidebar() {
                     title="Empty Trash"
                     aria-label="Empty Trash"
                     className={folderActionBtn}
-                    style={{ color: "#8E8B87" }}
                   >
                     <span className="material-symbols-outlined" style={{ fontSize: 20 }}>
                       delete_forever
