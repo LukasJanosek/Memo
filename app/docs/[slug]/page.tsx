@@ -25,7 +25,7 @@ export default function EditorPage() {
     setMode("edit");
     setLoading(true);
     getDocumentByShortId(shortId).then((found) => {
-      if (found) {
+      if (found && !found.deletedAt) {
         setDoc(found);
         // Normalize the URL to the canonical slug for this document.
         history.replaceState(null, "", getDocUrl(found));

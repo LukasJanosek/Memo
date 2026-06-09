@@ -19,7 +19,7 @@ let dbPromise: Promise<IDBPDatabase<DocVaultDB>> | null = null;
 
 function getDB(): Promise<IDBPDatabase<DocVaultDB>> {
   if (!dbPromise) {
-    dbPromise = openDB<DocVaultDB>('docvault', 2, {
+    dbPromise = openDB<DocVaultDB>('docvault', 3, {
       async upgrade(db, oldVersion, _newVersion, transaction) {
         if (oldVersion < 1) {
           const store = db.createObjectStore('documents', { keyPath: 'id' });
@@ -28,12 +28,22 @@ function getDB(): Promise<IDBPDatabase<DocVaultDB>> {
         if (oldVersion < 2) {
           const folderStore = db.createObjectStore('folders', { keyPath: 'id' });
           folderStore.createIndex('by-createdAt', 'createdAt');
-          // Migrate existing documents: set folderId to null on any that lack it
           const docStore = transaction.objectStore('documents');
           let cursor = await docStore.openCursor();
           while (cursor) {
             if (cursor.value.folderId === undefined) {
               await cursor.update({ ...cursor.value, folderId: null });
+            }
+            cursor = await cursor.continue();
+          }
+        }
+        if (oldVersion < 3) {
+          // Migrate existing documents: set deletedAt to null on any that lack it
+          const docStore = transaction.objectStore('documents');
+          let cursor = await docStore.openCursor();
+          while (cursor) {
+            if (cursor.value.deletedAt === undefined) {
+              await cursor.update({ ...cursor.value, deletedAt: null });
             }
             cursor = await cursor.continue();
           }
@@ -59,11 +69,20 @@ export function getDocUrl(doc: Document): string {
   return `/docs/${short}-${slugify(doc.title)}`;
 }
 
-// Returns all documents sorted by updatedAt descending (most recently edited first).
+// Returns all active (non-trashed) documents sorted by updatedAt descending.
 export async function getAllDocuments(): Promise<Document[]> {
   const db = await getDB();
   const docs = await db.getAllFromIndex('documents', 'by-updatedAt');
-  return docs.reverse();
+  return docs.filter((d) => !d.deletedAt).reverse();
+}
+
+// Returns all soft-deleted documents sorted by deletedAt descending (most recently trashed first).
+export async function getTrashDocuments(): Promise<Document[]> {
+  const db = await getDB();
+  const docs = await db.getAll('documents');
+  return docs
+    .filter((d) => d.deletedAt != null)
+    .sort((a, b) => (b.deletedAt ?? 0) - (a.deletedAt ?? 0));
 }
 
 // Returns a single document by its full UUID id, or undefined if it does not exist.
@@ -86,10 +105,39 @@ export async function saveDocument(doc: Document): Promise<void> {
   await db.put('documents', doc);
 }
 
-// Deletes a document by id.
+// Soft-deletes a document by setting deletedAt to the current timestamp.
 export async function deleteDocument(id: string): Promise<void> {
   const db = await getDB();
+  const doc = await db.get('documents', id);
+  if (!doc) return;
+  await db.put('documents', { ...doc, deletedAt: Date.now() });
+}
+
+// Restores a soft-deleted document by clearing deletedAt.
+export async function restoreDocument(id: string): Promise<void> {
+  const db = await getDB();
+  const doc = await db.get('documents', id);
+  if (!doc) return;
+  await db.put('documents', { ...doc, deletedAt: null });
+}
+
+// Permanently removes a single document from IndexedDB.
+export async function permanentlyDeleteDocument(id: string): Promise<void> {
+  const db = await getDB();
   await db.delete('documents', id);
+}
+
+// Permanently removes all soft-deleted documents from IndexedDB.
+export async function emptyTrash(): Promise<void> {
+  const db = await getDB();
+  const all = await db.getAll('documents');
+  const tx = db.transaction('documents', 'readwrite');
+  await Promise.all(
+    all
+      .filter((d) => d.deletedAt != null)
+      .map((d) => tx.objectStore('documents').delete(d.id)),
+  );
+  await tx.done;
 }
 
 // Creates a new blank document, persists it, and returns it.
@@ -104,6 +152,7 @@ export async function createDocument(): Promise<Document> {
     createdAt: now,
     updatedAt: now,
     folderId: null,
+    deletedAt: null,
   };
   await saveDocument(doc);
   return doc;
