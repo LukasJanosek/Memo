@@ -135,3 +135,22 @@ Button
 Label: "Go to workspace" — navigates to /
 Match the exact styles of the confirm button in the delete modal (same size, shape, padding, font weight, border radius)
 Override the color to var(--color-blue-600) instead of red — background, hover state, and focus ring all use blue
+
+---
+
+# Edit/Preview Segmented Control
+
+## Prompt used
+
+Update the Edit/Preview mode toggle in the document editor to a proper segmented control.
+Size
+Increase font size from 12px to 14px (text-sm). Both tabs must have equal padding — use px-4 py-1.5 or equivalent — so both feel like tappable targets, not just labels.
+Both states must look like buttons
+
+Active tab: filled background (keep current style), same font weight as now
+Inactive tab: no fill, but same shape, same padding, same font size — add a subtle hover background (e.g. hover:bg-gray-100) so it reads as interactive
+Do not render the inactive tab as plain unstyled text
+
+Wrapper
+Both tabs should sit inside a shared rounded container (e.g. bg-gray-100 rounded-lg p-1) to make the segmented control feel like a single cohesive unit, consistent with the Preview pill already visible in the screenshot.
+No other changes to editor layout or functionality.
