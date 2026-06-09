@@ -96,3 +96,11 @@ No background or border — icon sits inline at the trailing end of the row
 Use Tailwind group on the row element and group-hover:opacity-100 on the delete button
 
 Apply transition-colors or transition-opacity where appropriate for smooth hover feedback.
+
+---
+
+# Sidebar Document Border Radius
+
+## Prompt used
+
+Document border-radius in sidebar is --radius-lg, change it to --radius-md in order to align styling with other elements.
