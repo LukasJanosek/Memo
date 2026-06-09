@@ -53,7 +53,8 @@ export default function Sidebar() {
   return (
     <aside className="w-full md:w-[260px] md:shrink-0 flex flex-col border-b md:border-b-0 md:border-r border-gray-200 bg-gray-50 overflow-hidden">
       {/* Header */}
-      <div className="p-4 border-b border-gray-200 shrink-0">
+      <div className="p-4 border-b border-gray-200 shrink-0 flex items-center gap-2">
+        <span className="material-symbols-outlined text-blue-600" style={{ fontSize: 40 }}>book_4</span>
         <span className="text-lg font-semibold text-gray-800">DocVault</span>
       </div>
 
