@@ -1,4 +1,4 @@
-# DocVault — Claude Code Context
+# Memo — Claude Code Context
 
 ## What this project is
 A personal, single-user document management app. No backend, no auth, no

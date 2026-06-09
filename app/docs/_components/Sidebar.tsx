@@ -55,7 +55,7 @@ export default function Sidebar() {
       {/* Header */}
       <div className="p-4 border-b border-gray-200 shrink-0 flex items-center gap-2">
         <span className="material-symbols-outlined text-blue-600" style={{ fontSize: 40 }}>book_4</span>
-        <span className="text-lg font-semibold text-gray-800">DocVault</span>
+        <span className="text-lg font-semibold text-gray-800">Memo</span>
       </div>
 
       {/* New document button */}
