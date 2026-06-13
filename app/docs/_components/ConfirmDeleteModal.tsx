@@ -62,7 +62,7 @@ function Modal({ title, body, onConfirm, onCancel }: Props) {
         }`}
       >
         <div className="flex justify-center mb-4">
-          <span className="material-symbols-outlined text-red-500" style={{ fontSize: 40 }}>
+          <span className="material-symbols-outlined text-red-500" style={{ fontSize: 40 }} aria-hidden="true">
             delete
           </span>
         </div>
