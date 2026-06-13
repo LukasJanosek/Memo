@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
 import { marked } from "marked";
+import DOMPurify from "dompurify";
 import { getDocumentByShortId, saveDocument, getDocUrl } from "@/lib/db";
 import { Document } from "@/types/document";
 
@@ -152,7 +153,7 @@ export default function EditorPage() {
               [&_ul]:list-disc [&_ul]:pl-6 [&_ul]:my-3
               [&_ol]:list-decimal [&_ol]:pl-6 [&_ol]:my-3
               [&_li]:my-1"
-            dangerouslySetInnerHTML={{ __html: marked.parse(doc.body) as string }}
+            dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(marked.parse(doc.body) as string) }}
           />
         )}
       </div>
