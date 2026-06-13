@@ -69,7 +69,7 @@ function DocRow({
           <p className="text-sm font-semibold text-gray-800 dark:text-gray-200 truncate">
             {doc.title || "Untitled"}
           </p>
-          <p className="text-xs text-gray-400 dark:text-gray-500 mt-0.5">
+          <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
             {new Date(doc.updatedAt).toLocaleDateString(undefined, {
               month: "short",
               day: "numeric",
@@ -82,7 +82,7 @@ function DocRow({
           aria-label={`Delete ${doc.title || "Untitled"}`}
           className="shrink-0 mr-2 w-8 h-8 flex items-center justify-center rounded opacity-0 group-hover:opacity-100 focus:opacity-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-gray-400 transition-opacity hover:bg-[#D2D1D1] dark:hover:bg-gray-600 text-[#8E8B87] dark:text-gray-400"
         >
-          <span className="material-symbols-outlined" style={{ fontSize: 20 }}>
+          <span className="material-symbols-outlined" style={{ fontSize: 20 }} aria-hidden="true">
             delete
           </span>
         </button>
@@ -106,7 +106,7 @@ function TrashDocRow({ doc, onRestore }: TrashDocRowProps) {
           <p className="text-sm font-semibold text-gray-500 dark:text-gray-400 truncate">
             {doc.title || "Untitled"}
           </p>
-          <p className="text-xs text-gray-400 dark:text-gray-500 mt-0.5">
+          <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
             {new Date(doc.deletedAt!).toLocaleDateString(undefined, {
               month: "short",
               day: "numeric",
@@ -119,7 +119,7 @@ function TrashDocRow({ doc, onRestore }: TrashDocRowProps) {
           aria-label={`Restore ${doc.title || "Untitled"}`}
           className="shrink-0 mr-2 w-8 h-8 flex items-center justify-center rounded opacity-0 group-hover:opacity-100 focus:opacity-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-gray-400 transition-opacity hover:bg-[#D2D1D1] dark:hover:bg-gray-600 text-[#8E8B87] dark:text-gray-400"
         >
-          <span className="material-symbols-outlined" style={{ fontSize: 20 }}>
+          <span className="material-symbols-outlined" style={{ fontSize: 20 }} aria-hidden="true">
             restore
           </span>
         </button>
@@ -344,12 +344,13 @@ export default function Sidebar() {
 
   return (
     <>
-      <aside className="w-full md:w-[260px] md:shrink-0 flex flex-col border-b md:border-b-0 md:border-r border-gray-200 dark:border-gray-700 bg-[#F9F8F7] dark:bg-gray-800 overflow-hidden">
+      <aside aria-label="Document navigator" className="w-full md:w-[260px] md:shrink-0 flex flex-col border-b md:border-b-0 md:border-r border-gray-200 dark:border-gray-700 bg-[#F9F8F7] dark:bg-gray-800 overflow-hidden">
         {/* Header */}
         <div className="p-4 border-b border-gray-200 dark:border-gray-700 shrink-0 flex items-center gap-2">
           <span
             className="material-symbols-outlined text-blue-600"
             style={{ fontSize: 40 }}
+            aria-hidden="true"
           >
             book_4
           </span>
@@ -383,6 +384,7 @@ export default function Sidebar() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search documents…"
+            aria-label="Search documents"
             className="w-full rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 px-3 py-1.5 text-sm text-gray-800 dark:text-gray-200 placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500"
           />
         </div>
@@ -434,6 +436,7 @@ export default function Sidebar() {
                   onDragOver={(e) => handleDragOver(e, "unfiled")}
                   onDragLeave={handleDragLeave}
                   onDrop={(e) => handleDrop(e, null)}
+                  aria-expanded={isExpanded("unfiled")}
                   className={`w-full flex items-center gap-1 px-3 py-1 rounded-md text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide hover:text-gray-700 dark:hover:text-gray-200 transition-colors select-none ${
                     dropTargetId === "unfiled" ? "bg-[#E9E8E8] dark:bg-gray-700" : ""
                   }`}
@@ -443,6 +446,7 @@ export default function Sidebar() {
                       isExpanded("unfiled") ? "rotate-90" : ""
                     }`}
                     style={{ fontSize: 15, color: "#9CA3AF" }}
+                    aria-hidden="true"
                   >
                     chevron_right
                   </span>
@@ -451,7 +455,7 @@ export default function Sidebar() {
                 {isExpanded("unfiled") && (
                   <ul>
                     {unfiledDocs.length === 0 ? (
-                      <li className="px-7 py-1 text-xs text-gray-400 dark:text-gray-500 italic">
+                      <li className="px-7 py-1 text-xs text-gray-500 dark:text-gray-400 italic">
                         Nothing here yet
                       </li>
                     ) : (
@@ -502,6 +506,7 @@ export default function Sidebar() {
                             expanded ? "rotate-90" : ""
                           }`}
                           style={{ fontSize: 15, color: "#9CA3AF" }}
+                          aria-hidden="true"
                         >
                           chevron_right
                         </span>
@@ -515,6 +520,7 @@ export default function Sidebar() {
                             if (e.key === "Escape") setRenamingFolderId(null);
                           }}
                           onBlur={commitRenameFolder}
+                          aria-label="Folder name"
                           className="flex-1 min-w-0 text-xs font-semibold uppercase tracking-wide bg-transparent border-b border-blue-500 outline-none text-gray-600 dark:text-gray-300 pb-px"
                         />
                       </div>
@@ -527,6 +533,7 @@ export default function Sidebar() {
                       >
                         <button
                           onClick={() => toggleGroup(folder.id)}
+                          aria-expanded={expanded}
                           className="flex-1 min-w-0 flex items-center gap-1 text-left text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide hover:text-gray-700 dark:hover:text-gray-200 transition-colors select-none"
                         >
                           <span
@@ -534,6 +541,7 @@ export default function Sidebar() {
                               expanded ? "rotate-90" : ""
                             }`}
                             style={{ fontSize: 15, color: "#9CA3AF" }}
+                            aria-hidden="true"
                           >
                             chevron_right
                           </span>
@@ -547,7 +555,7 @@ export default function Sidebar() {
                           aria-label={`Rename ${folder.name}`}
                           className={folderActionBtn}
                         >
-                          <span className="material-symbols-outlined" style={{ fontSize: 20 }}>
+                          <span className="material-symbols-outlined" style={{ fontSize: 20 }} aria-hidden="true">
                             edit
                           </span>
                         </button>
@@ -556,7 +564,7 @@ export default function Sidebar() {
                           aria-label={`Delete ${folder.name}`}
                           className={folderActionBtn}
                         >
-                          <span className="material-symbols-outlined" style={{ fontSize: 20 }}>
+                          <span className="material-symbols-outlined" style={{ fontSize: 20 }} aria-hidden="true">
                             delete
                           </span>
                         </button>
@@ -566,7 +574,7 @@ export default function Sidebar() {
                     {expanded && (
                       <ul>
                         {folderDocs.length === 0 ? (
-                          <li className="px-7 py-1 text-xs text-gray-400 dark:text-gray-500 italic">
+                          <li className="px-7 py-1 text-xs text-gray-500 dark:text-gray-400 italic">
                             No documents
                           </li>
                         ) : (
@@ -605,6 +613,7 @@ export default function Sidebar() {
                     <span
                       className="material-symbols-outlined shrink-0 text-gray-400 dark:text-gray-500"
                       style={{ fontSize: 14 }}
+                      aria-hidden="true"
                     >
                       folder
                     </span>
@@ -619,6 +628,7 @@ export default function Sidebar() {
                       }}
                       onBlur={cancelCreateFolder}
                       placeholder="Folder name…"
+                      aria-label="New folder name"
                       className="flex-1 min-w-0 text-sm outline-none bg-transparent text-gray-800 dark:text-gray-200 placeholder-gray-400 dark:placeholder-gray-500"
                     />
                   </div>
@@ -632,7 +642,7 @@ export default function Sidebar() {
                     onClick={handleNewFolder}
                     className="w-full flex items-center gap-1 px-4 py-1.5 text-xs text-gray-400 dark:text-gray-500 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
                   >
-                    <span className="material-symbols-outlined" style={{ fontSize: 14 }}>
+                    <span className="material-symbols-outlined" style={{ fontSize: 14 }} aria-hidden="true">
                       add
                     </span>
                     Create a folder
@@ -648,11 +658,13 @@ export default function Sidebar() {
               <div className="group flex items-center px-3 py-1">
                 <button
                   onClick={() => setTrashExpanded((p) => !p)}
+                  aria-expanded={trashExpanded}
                   className="flex-1 min-w-0 flex items-center gap-1 text-left text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide hover:text-gray-700 dark:hover:text-gray-200 transition-colors select-none"
                 >
                   <span
                     className={`material-symbols-outlined transition-transform duration-150 shrink-0 ${trashExpanded ? "rotate-90" : ""}`}
                     style={{ fontSize: 15, color: "#9CA3AF" }}
+                    aria-hidden="true"
                   >
                     chevron_right
                   </span>
@@ -665,7 +677,7 @@ export default function Sidebar() {
                     aria-label="Empty Trash"
                     className={folderActionBtn}
                   >
-                    <span className="material-symbols-outlined" style={{ fontSize: 20 }}>
+                    <span className="material-symbols-outlined" style={{ fontSize: 20 }} aria-hidden="true">
                       delete_forever
                     </span>
                   </button>

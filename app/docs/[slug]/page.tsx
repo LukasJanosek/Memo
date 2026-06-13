@@ -75,7 +75,7 @@ export default function EditorPage() {
   if (!doc) {
     return (
       <div className="flex h-full flex-col items-center justify-center gap-6">
-        <span className="material-symbols-outlined text-gray-400 dark:text-gray-500" style={{ fontSize: 48 }}>
+        <span className="material-symbols-outlined text-gray-400 dark:text-gray-500" style={{ fontSize: 48 }} aria-hidden="true">
           visibility_off
         </span>
         <p className="text-base font-semibold text-gray-700 dark:text-gray-300 text-center max-w-xs">
@@ -100,6 +100,7 @@ export default function EditorPage() {
           onChange={handleTitleChange}
           onKeyDown={handleTitleKeyDown}
           placeholder="Untitled"
+          aria-label="Document title"
           className="w-full text-2xl font-bold text-gray-900 dark:text-gray-100 placeholder-gray-300 dark:placeholder-gray-600 border-none outline-none bg-transparent mb-4 shrink-0"
         />
 
@@ -135,6 +136,7 @@ export default function EditorPage() {
             value={doc.body}
             onChange={handleBodyChange}
             placeholder="Start writing…"
+            aria-label="Document body"
             className="flex-1 w-full resize-none text-gray-700 dark:text-gray-300 placeholder-gray-300 dark:placeholder-gray-600 border-none outline-none bg-transparent text-sm leading-relaxed"
           />
         ) : (
@@ -156,7 +158,7 @@ export default function EditorPage() {
       </div>
 
       <div className="shrink-0 border-t border-gray-200 dark:border-gray-700 px-6 h-[61px] flex items-center">
-        <span className="text-sm text-gray-400 dark:text-gray-500">
+        <span className="text-sm text-gray-500 dark:text-gray-400">
           {doc.body.trim().split(/\s+/).filter(Boolean).length} words
         </span>
       </div>
